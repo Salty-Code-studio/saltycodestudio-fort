@@ -1,0 +1,92 @@
+{
+  "name": "Idempotency Keys & Concurrency Control",
+  "slug": "idempotency-concurrency",
+  "category": "business-logic-integrity",
+  "threat": "Mutating endpoints that are not idempotent run their side effect again on every retry (double-click, mobile timeout, LB/gateway retry, queue redelivery, webhook re-send) — double-charging cards, double-shipping orders, double-crediting wallets. Concurrently, two requests can read-check-write the same row and interleave (TOCTOU), producing lost updates and double-spend: negative balances, oversold inventory, coupons/one-time tokens used twice. Attackers trigger this deliberately by firing parallel requests at the same instant. Maps to OWASP A04:2021 (Insecure Design), A01:2021 (Broken Access Control, via unscoped keys), API6:2023 (Unrestricted Access to Sensitive Business Flows), WSTG-BUSL-09 (race conditions), and CWE-362 / CWE-367 / CWE-837.",
+  "tags": [
+    "idempotency",
+    "idempotency-key",
+    "concurrency",
+    "optimistic-locking",
+    "row-versioning",
+    "compare-and-swap",
+    "double-spend",
+    "double-charge",
+    "race-condition",
+    "toctou",
+    "lost-update",
+    "safe-retries",
+    "at-most-once",
+    "payments",
+    "atomic-update",
+    "unique-constraint",
+    "fail-closed",
+    "deny-by-default",
+    "defense-in-depth",
+    "validate-at-trust-boundaries",
+    "never-trust-client-input",
+    "postgres",
+    "owasp-a04",
+    "owasp-a01",
+    "owasp-api6",
+    "wstg-busl-09",
+    "cwe-362",
+    "cwe-367",
+    "cwe-837"
+  ],
+  "stacks": [
+    "node-ts",
+    "express",
+    "fastify",
+    "nextjs",
+    "python",
+    "fastapi",
+    "starlette",
+    "postgres"
+  ],
+  "files": [
+    {
+      "path": "README.md",
+      "kind": "doc",
+      "description": "Threat (duplicate execution on retry + lost-update/double-spend races), why it matters, the layered secure approach (idempotency keys + optimistic locking + atomic guarded write & DB invariants), DO/DON'T, common mistakes, verification (concurrency/retry/abuse/crash tests), and OWASP/CWE references."
+    },
+    {
+      "path": "idempotency-concurrency.ts",
+      "kind": "code",
+      "language": "typescript",
+      "stacks": ["node-ts", "express", "fastify", "nextjs"],
+      "description": "Atomic idempotency via UNIQUE-constraint INSERT ... ON CONFLICT (principal-scoped, request-fingerprint-bound, in-flight lease recovery, fail-closed 409/422 replay), optimistic compare-and-swap update with bounded retries, an atomic guarded balance debit, and Express/Connect middleware plus a framework-agnostic core for Fastify/Next.js. Parameterized SQL only; table identifiers allow-listed."
+    },
+    {
+      "path": "idempotency-concurrency.py",
+      "kind": "code",
+      "language": "python",
+      "stacks": ["python", "fastapi", "starlette", "postgres"],
+      "description": "Same three-layer pattern for async Python/asyncpg: atomic idempotency claim with principal scoping + fingerprint binding + lease recovery, optimistic versioned compare-and-swap, atomic guarded debit, exposed as a FastAPI Idempotency-Key dependency and a run_idempotent helper that maps outcomes to JSONResponse. Parameterized SQL only; identifiers allow-listed."
+    },
+    {
+      "path": "meta.json",
+      "kind": "meta",
+      "description": "Machine-readable metadata for this pattern."
+    }
+  ],
+  "owasp": [
+    "A04:2021 Insecure Design",
+    "A01:2021 Broken Access Control",
+    "API6:2023 Unrestricted Access to Sensitive Business Flows",
+    "WSTG-BUSL-09 Test Defenses Against Application Misuse / Race Conditions",
+    "CWE-362 Race Condition",
+    "CWE-367 TOCTOU",
+    "CWE-837 Multiple Uses of the Same One-Time Resource"
+  ],
+  "principles": [
+    "defense-in-depth",
+    "secure-by-default",
+    "least-privilege",
+    "fail-closed",
+    "validate-at-trust-boundaries",
+    "never-trust-client-input",
+    "deny-by-default"
+  ],
+  "disclaimer": "Raises the bar against the cheap, automated, high-value attacks (duplicate retries and parallel double-spend) by enforcing at-most-once side effects and serializable writes; it does not make any system unhackable. Pair with authentication, per-mutation authorization, server-side amount validation, a double-entry ledger for money, downstream PSP idempotency keys, and monitoring/alerting on 409/422 spikes and CHECK-constraint violations."
+}

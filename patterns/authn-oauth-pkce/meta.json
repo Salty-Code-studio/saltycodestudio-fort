@@ -1,0 +1,56 @@
+{
+  "name": "OAuth 2.0 / OIDC Authorization Code Flow with PKCE",
+  "slug": "authn-oauth-pkce",
+  "category": "authentication",
+  "threat": "Authorization-code interception, login/OAuth CSRF, ID-token replay & forgery, token substitution (audience confusion), open-redirect / IdP mix-up, and token leakage in social-login and delegated-authorization flows. Maps to OWASP A07:2021 (Identification & Authentication Failures) and A01:2021 (Broken Access Control).",
+  "tags": [
+    "oauth2",
+    "oidc",
+    "openid-connect",
+    "pkce",
+    "authorization-code-flow",
+    "state-csrf",
+    "nonce",
+    "id-token-validation",
+    "jwks",
+    "social-login",
+    "csrf",
+    "token-storage",
+    "defense-in-depth",
+    "fail-closed",
+    "least-privilege",
+    "owasp-a07",
+    "owasp-a01",
+    "rfc7636",
+    "rfc9700",
+    "oauth2.1"
+  ],
+  "stacks": [
+    "node-ts",
+    "express",
+    "fastify",
+    "nextjs",
+    "python",
+    "fastapi"
+  ],
+  "files": [
+    "README.md",
+    "meta.json",
+    "authn-oauth-pkce.ts",
+    "authn-oauth-pkce.py"
+  ],
+  "owasp": [
+    "A07:2021 Identification and Authentication Failures",
+    "A01:2021 Broken Access Control"
+  ],
+  "references": [
+    "https://datatracker.ietf.org/doc/html/rfc7636",
+    "https://datatracker.ietf.org/doc/html/rfc6749",
+    "https://datatracker.ietf.org/doc/html/rfc9700",
+    "https://datatracker.ietf.org/doc/html/draft-ietf-oauth-v2-1",
+    "https://openid.net/specs/openid-connect-core-1_0.html",
+    "https://cheatsheetseries.owasp.org/cheatsheets/OAuth2_Cheat_Sheet.html",
+    "https://owasp.org/Top10/A07_2021-Identification_and_Authentication_Failures/"
+  ],
+  "disclaimer": "Hardened best-practice reference, not a guarantee. No auth flow is unhackable. Pair with threat modeling, independent review, pentesting, dependency scanning, and monitoring."
+}

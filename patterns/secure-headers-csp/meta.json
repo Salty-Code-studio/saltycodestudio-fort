@@ -1,0 +1,38 @@
+{
+  "name": "Secure Headers & Strict Content-Security-Policy",
+  "slug": "secure-headers-csp",
+  "category": "web-http-hardening",
+  "threat": "Cross-site scripting (XSS), clickjacking, MIME sniffing, protocol downgrade / SSL stripping, referrer leakage, and over-broad browser-feature access caused by missing or weak HTTP security headers (OWASP Top 10 2021 A05: Security Misconfiguration, mitigating A03 Injection and A02 Cryptographic Failures).",
+  "tags": [
+    "csp",
+    "content-security-policy",
+    "hsts",
+    "x-content-type-options",
+    "referrer-policy",
+    "permissions-policy",
+    "frame-ancestors",
+    "clickjacking",
+    "xss",
+    "helmet",
+    "security-headers",
+    "defense-in-depth",
+    "deny-by-default",
+    "nonce",
+    "owasp-a05"
+  ],
+  "stacks": [
+    "node-ts",
+    "express",
+    "fastify",
+    "nextjs",
+    "python",
+    "fastapi",
+    "starlette"
+  ],
+  "files": [
+    "README.md",
+    "meta.json",
+    "secure-headers-csp.ts",
+    "secure-headers-csp.py"
+  ]
+}

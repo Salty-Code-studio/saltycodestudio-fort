@@ -1,0 +1,65 @@
+{
+  "name": "JWT Authentication — Done Right",
+  "slug": "authn-jwt",
+  "category": "Authentication & Session Management",
+  "threat": "JWTs are stateless bearer credentials: a forged or stolen token grants full account access with no password and often no trace. This pattern hardens against alg=none bypass, RS256/HS256 algorithm confusion, token theft via insecure storage, replay of long-lived or post-logout tokens, audience/issuer confusion across services and tenants, kid/key confusion, weak or hardcoded signing secrets, and refresh-token reuse — full account takeover under OWASP A07:2021 Identification & Authentication Failures.",
+  "tags": [
+    "jwt",
+    "authentication",
+    "session-management",
+    "access-token",
+    "refresh-token",
+    "token-rotation",
+    "reuse-detection",
+    "algorithm-pinning",
+    "alg-none",
+    "algorithm-confusion",
+    "audience-validation",
+    "issuer-validation",
+    "revocation",
+    "denylist",
+    "logout",
+    "secure-cookies",
+    "httponly",
+    "samesite",
+    "fail-closed",
+    "least-privilege",
+    "bearer-token",
+    "owasp-a07",
+    "rfc8725",
+    "rfc9700"
+  ],
+  "stacks": [
+    "node-ts",
+    "express",
+    "fastify",
+    "nextjs",
+    "python",
+    "fastapi"
+  ],
+  "files": [
+    {
+      "path": "README.md",
+      "type": "doc",
+      "description": "Threat, why it matters, the secure approach (split tokens, rotation + reuse detection, algorithm pinning, aud/iss checks, revocation/denylist, secure storage), DO/DON'T, common mistakes, negative tests, and OWASP/RFC references."
+    },
+    {
+      "path": "authn-jwt.ts",
+      "type": "code",
+      "language": "typescript",
+      "stacks": ["node-ts", "express", "fastify", "nextjs"],
+      "description": "Framework-agnostic TypeScript implementation using jose: short-lived access JWTs, opaque rotating single-use refresh tokens (stored hashed) with family-based reuse detection, pinned algorithm allowlist (rejects alg=none and confusion), aud/iss/exp validation, token-version + jti denylist revocation, and secure-cookie helpers. Pluggable store interface; in-memory reference impl marked for replacement.",
+      "dependencies": ["jose"],
+      "secrets": "JWT signing keys/HMAC secret loaded from environment or a secrets manager — never hardcoded."
+    },
+    {
+      "path": "authn-jwt.py",
+      "type": "code",
+      "language": "python",
+      "stacks": ["python", "fastapi"],
+      "description": "FastAPI implementation using PyJWT: short-lived access JWTs, opaque rotating single-use refresh tokens (stored hashed) with family-based reuse detection, explicit algorithms/audience/issuer enforcement (rejects alg=none and confusion), token-version + jti denylist revocation, a fail-closed auth dependency, and secure-cookie helpers. Pluggable store protocol; in-memory reference impl marked for replacement.",
+      "dependencies": ["pyjwt", "fastapi"],
+      "secrets": "JWT signing keys/HMAC secret loaded from environment or a secrets manager — never hardcoded."
+    }
+  ]
+}

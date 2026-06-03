@@ -1,0 +1,38 @@
+{
+  "name": "Authorization: Deny-by-Default RBAC + ABAC",
+  "slug": "authz-rbac-abac",
+  "category": "Access Control",
+  "threat": "Broken Access Control (OWASP A01:2021). Attackers exploit missing or weak authorization to read or mutate resources they don't own (IDOR/BOLA), invoke privileged functions (Broken Function Level Authorization), or escalate privilege via mass assignment (BOPLA). A central, deny-by-default policy combining RBAC capability checks with ABAC/ownership object-level checks raises the bar against the most common breach class.",
+  "tags": [
+    "authorization",
+    "access-control",
+    "rbac",
+    "abac",
+    "deny-by-default",
+    "fail-closed",
+    "least-privilege",
+    "idor",
+    "bola",
+    "privilege-escalation",
+    "mass-assignment",
+    "ownership-check",
+    "tenant-isolation",
+    "central-policy",
+    "owasp-a01",
+    "defense-in-depth"
+  ],
+  "stacks": [
+    "node-ts",
+    "express",
+    "fastify",
+    "nextjs",
+    "python",
+    "fastapi"
+  ],
+  "files": [
+    "README.md",
+    "meta.json",
+    "authz-rbac-abac.ts",
+    "authz-rbac-abac.py"
+  ]
+}

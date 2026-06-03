@@ -1,0 +1,78 @@
+{
+  "name": "Cross-Site Scripting (XSS) Prevention",
+  "slug": "xss-prevention",
+  "category": "web-security",
+  "threat": "Cross-Site Scripting (XSS): untrusted input is reflected, stored, or assembled into a page such that the browser executes attacker-controlled script in your origin, with your user's session. Enables session/token theft, account takeover, keylogging, request forgery as the user, DOM defacement, and credential phishing. Maps to OWASP Top 10 2021 A03:2021 - Injection.",
+  "tags": [
+    "xss",
+    "cross-site-scripting",
+    "reflected-xss",
+    "stored-xss",
+    "dom-xss",
+    "output-encoding",
+    "contextual-encoding",
+    "auto-escaping",
+    "dompurify",
+    "html-sanitization",
+    "dangerouslysetinnerhtml",
+    "trusted-types",
+    "csp",
+    "owasp-a03",
+    "defense-in-depth",
+    "deny-by-default"
+  ],
+  "stacks": [
+    "node-ts",
+    "express",
+    "fastify",
+    "nextjs",
+    "react",
+    "python",
+    "fastapi",
+    "jinja2",
+    "starlette"
+  ],
+  "files": [
+    {
+      "path": "README.md",
+      "type": "doc",
+      "description": "The threat, why it matters, the secure approach, DO/DON'T, common mistakes, verification, and OWASP references."
+    },
+    {
+      "path": "meta.json",
+      "type": "meta",
+      "description": "Machine-readable metadata for this pattern."
+    },
+    {
+      "path": "xss-prevention.ts",
+      "type": "code",
+      "language": "typescript",
+      "stack": "node-ts",
+      "description": "Contextual output encoding (HTML/attr/JS/URL), server-side HTML sanitization with DOMPurify + jsdom, a hardened React renderer that avoids dangerouslySetInnerHTML, and a per-response CSP nonce as a backstop. Usable in Express/Fastify/Next.js."
+    },
+    {
+      "path": "xss-prevention.py",
+      "type": "code",
+      "language": "python",
+      "stack": "fastapi",
+      "description": "Contextual output encoding (markupsafe), autoescaped Jinja2 templates, server-side HTML sanitization with nh3 (Rust/ammonia) on a strict allow-list, and a CSP backstop header. FastAPI/Starlette."
+    }
+  ],
+  "owaspRefs": [
+    "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html",
+    "https://cheatsheetseries.owasp.org/cheatsheets/DOM_based_XSS_Prevention_Cheat_Sheet.html",
+    "https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html",
+    "https://owasp.org/www-community/attacks/xss/",
+    "https://owasp.org/Top10/A03_2021-Injection/",
+    "ASVS-5.3.3"
+  ],
+  "philosophy": [
+    "defense-in-depth",
+    "secure-by-default",
+    "least-privilege",
+    "fail-closed",
+    "validate-at-trust-boundaries",
+    "never-trust-client-input",
+    "deny-by-default"
+  ]
+}

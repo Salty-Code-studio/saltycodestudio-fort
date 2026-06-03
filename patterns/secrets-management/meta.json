@@ -1,0 +1,107 @@
+{
+  "name": "Secrets Management",
+  "slug": "secrets-management",
+  "category": "Secrets & Configuration Management",
+  "threat": "Secrets (DB passwords, API keys, signing/encryption keys, OAuth client secrets, service tokens) are the keys to the kingdom, and they leak predictably: hardcoded in source and committed to git history (forever, CWE-798/CWE-321), baked into client bundles or container image layers, printed to logs/traces/crash reports, left undefined at boot so the app silently runs half-configured on insecure defaults, over-scoped into never-expiring 'god' keys, and shared across dev/staging/prod so a low-trust mistake reaches high-trust data. One leaked long-lived, broadly-scoped credential can mean full data and account compromise. Maps to OWASP A05:2021 Security Misconfiguration, A07:2021 Identification & Authentication Failures, A02:2021 Cryptographic Failures, and A04:2021 Insecure Design.",
+  "tags": [
+    "secrets-management",
+    "secret-manager",
+    "kms",
+    "envelope-encryption",
+    "config-validation",
+    "boot-validation",
+    "fail-closed",
+    "no-hardcoded-secrets",
+    "no-committed-secrets",
+    "secret-scanning",
+    "gitleaks",
+    "rotation",
+    "key-rotation",
+    "short-lived-credentials",
+    "dynamic-secrets",
+    "least-privilege",
+    "scoping",
+    "environment-separation",
+    "redaction",
+    "constant-time-compare",
+    "12-factor-config",
+    "aws-secrets-manager",
+    "gcp-secret-manager",
+    "azure-key-vault",
+    "hashicorp-vault",
+    "defense-in-depth",
+    "secure-by-default",
+    "deny-by-default",
+    "validate-at-trust-boundaries",
+    "owasp-a05",
+    "owasp-a07",
+    "owasp-a02",
+    "owasp-a04",
+    "owasp-asvs",
+    "cwe-798",
+    "cwe-321",
+    "cwe-256"
+  ],
+  "stacks": [
+    "node-ts",
+    "express",
+    "fastify",
+    "nextjs",
+    "python",
+    "fastapi"
+  ],
+  "files": [
+    {
+      "path": "README.md",
+      "kind": "doc",
+      "description": "Threat, why it matters (scope x lifetime determine blast radius), the secure approach (validate at boot/fail closed, never hardcode or commit, secret manager/KMS, rotation, least-privilege scoping, environment separation, safe in-memory handling), DO/DON'T, common mistakes, verification, and OWASP/CWE references."
+    },
+    {
+      "path": "secrets-management.ts",
+      "kind": "code",
+      "language": "typescript",
+      "stacks": ["node-ts", "express", "fastify", "nextjs"],
+      "description": "Boot-time config loader/validator using zod that fails closed (refuses to start on missing/malformed/placeholder values, rejects insecure defaults in production), a pluggable SecretProvider interface with env and AWS Secrets Manager reference implementations, short-TTL caching so rotation propagates without redeploys, plus redaction and constant-time-compare helpers. Framework-agnostic core usable in Express/Fastify/Next.js.",
+      "dependencies": ["zod", "@aws-sdk/client-secrets-manager (optional, for the AWS provider)"],
+      "secrets": "All secrets loaded from the environment or a secret manager at runtime — none hardcoded. Validation never prints secret values."
+    },
+    {
+      "path": "secrets-management.py",
+      "kind": "code",
+      "language": "python",
+      "stacks": ["python", "fastapi"],
+      "description": "Boot-time validation using pydantic-settings (fail closed; rejects placeholders and insecure defaults in production), a SecretProvider protocol with env and AWS Secrets Manager reference implementations, rotation-aware cached fetches with a short TTL, redaction and constant-time-compare (hmac.compare_digest) helpers, and a FastAPI lifespan + dependency wiring example.",
+      "dependencies": ["pydantic-settings", "fastapi", "boto3 (optional, for the AWS provider)"],
+      "secrets": "All secrets loaded from the environment or a secret manager at runtime — none hardcoded. Validation never prints secret values."
+    },
+    {
+      "path": "meta.json",
+      "kind": "meta",
+      "description": "Machine-readable metadata for this pattern."
+    }
+  ],
+  "owasp": [
+    "A05:2021 Security Misconfiguration",
+    "A07:2021 Identification and Authentication Failures",
+    "A02:2021 Cryptographic Failures",
+    "A04:2021 Insecure Design",
+    "ASVS V6 Stored Cryptography, V14.1/V14.2 (build, dependency & config)",
+    "Cheat Sheets: Secrets Management, Key Management"
+  ],
+  "cwe": [
+    "CWE-798 Use of Hard-coded Credentials",
+    "CWE-321 Use of Hard-coded Cryptographic Key",
+    "CWE-256 Plaintext Storage of a Password",
+    "CWE-532 Insertion of Sensitive Information into Log File"
+  ],
+  "principles": [
+    "defense-in-depth",
+    "secure-by-default",
+    "least-privilege",
+    "fail-closed",
+    "validate-at-trust-boundaries",
+    "never-trust-client-input",
+    "deny-by-default"
+  ],
+  "disclaimer": "Raises the bar by removing whole classes of credential-leak mistakes and shrinking blast radius (scope x lifetime); it does not make any system unhackable. Pair with secret scanning in CI and pre-commit, IAM/least-privilege policies, automated rotation, environment separation, network segmentation, and monitoring/alerting on secret access and rotation events."
+}

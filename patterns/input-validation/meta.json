@@ -1,0 +1,55 @@
+{
+  "name": "Allow-list input validation at trust boundaries",
+  "slug": "input-validation",
+  "category": "input-handling",
+  "threat": "Untrusted input (request bodies, query strings, route params, headers, cookies, file metadata, webhook payloads, JWT claims) is consumed without being validated, normalized, and constrained at the boundary. This is the root enabler behind OWASP A03:2021 Injection, A04:2021 Insecure Design, and A08:2021 Software & Data Integrity Failures, and it feeds mass-assignment, type-confusion, prototype pollution, resource-exhaustion (DoS), and business-logic abuse. Denylist filtering and ad-hoc per-field checks leave gaps that attackers find.",
+  "tags": [
+    "input-validation",
+    "zod",
+    "pydantic",
+    "allowlist",
+    "type-coercion",
+    "size-limits",
+    "schema-validation",
+    "trust-boundary",
+    "fail-closed",
+    "deny-by-default",
+    "mass-assignment",
+    "dos-prevention",
+    "owasp-a03",
+    "owasp-a04",
+    "owasp-asvs-v5"
+  ],
+  "stacks": [
+    "node-ts",
+    "express",
+    "fastify",
+    "nextjs",
+    "python",
+    "fastapi"
+  ],
+  "files": [
+    "README.md",
+    "meta.json",
+    "input-validation.ts",
+    "input-validation.py"
+  ],
+  "owasp": [
+    "A03:2021-Injection",
+    "A04:2021-Insecure Design",
+    "A08:2021-Software and Data Integrity Failures",
+    "ASVS V5 Validation, Sanitization and Encoding",
+    "OWASP Input Validation Cheat Sheet",
+    "OWASP Mass Assignment Cheat Sheet",
+    "OWASP REST Security Cheat Sheet"
+  ],
+  "principles": [
+    "defense-in-depth",
+    "secure-by-default",
+    "least-privilege",
+    "fail-closed",
+    "validate-at-trust-boundaries",
+    "never-trust-client-input",
+    "deny-by-default"
+  ]
+}

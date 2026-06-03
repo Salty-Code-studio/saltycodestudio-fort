@@ -1,0 +1,107 @@
+{
+  "name": "Multi-Tenant Data Isolation",
+  "slug": "multi-tenant-isolation",
+  "category": "Access Control",
+  "threat": "Cross-tenant data leakage: tenant A reading, modifying, or deleting tenant B's data in a shared deployment. Caused by a forgotten tenant scope on a query, cross-tenant IDOR/BOLA (loading a record by id with no tenant check), tenant spoofing (trusting a client-supplied tenant id), mass-assignment of tenant_id (BOPLA), unscoped shared resources (caches, storage, search, jobs), a single global rate budget (noisy-neighbour DoS), or a single global encryption key (one leak exposes all tenants). Maps to OWASP A01:2021 (Broken Access Control), API1:2023 (BOLA), API5:2023 (Broken Function Level Authorization), API3:2023 (BOPLA / mass assignment), API4:2023 (Unrestricted Resource Consumption), A04:2021 (Insecure Design), and A02:2021 (Cryptographic Failures). The fix is architectural and layered: derive tenant from trusted server state, carry it in request-scoped context, scope every query by construction, back it with database row-level security, re-check object ownership on fetch-by-id, set tenant_id server-side, namespace shared resources, and apply per-tenant rate limits and encryption keys — all fail-closed.",
+  "tags": [
+    "multi-tenancy",
+    "tenant-isolation",
+    "data-isolation",
+    "access-control",
+    "cross-tenant",
+    "idor",
+    "bola",
+    "bopla",
+    "mass-assignment",
+    "row-level-security",
+    "rls",
+    "postgres-rls",
+    "tenant-scoping",
+    "query-scoping",
+    "tenant-context",
+    "asynclocalstorage",
+    "contextvars",
+    "request-scoped",
+    "per-tenant-rate-limit",
+    "per-tenant-encryption",
+    "envelope-encryption",
+    "aead",
+    "aes-256-gcm",
+    "crypto-shredding",
+    "key-isolation",
+    "tenant-namespacing",
+    "noisy-neighbour",
+    "deny-by-default",
+    "fail-closed",
+    "least-privilege",
+    "secure-by-default",
+    "defense-in-depth",
+    "parameterized-queries",
+    "saas",
+    "owasp-a01",
+    "owasp-a02",
+    "owasp-a04",
+    "owasp-api1",
+    "owasp-api3",
+    "owasp-api4",
+    "owasp-api5",
+    "owasp-asvs"
+  ],
+  "stacks": [
+    "node-ts",
+    "express",
+    "fastify",
+    "nextjs",
+    "python",
+    "fastapi",
+    "starlette",
+    "postgres",
+    "redis"
+  ],
+  "files": [
+    {
+      "path": "README.md",
+      "kind": "doc",
+      "description": "The threat (cross-tenant leakage, IDOR/BOLA, spoofing, mass assignment, shared-resource bleed, noisy-neighbour, global keys), why it matters, the layered secure approach (trusted tenant resolution, request-scoped context, scoped-by-construction queries, PostgreSQL RLS backstop, object-level checks, server-set tenant_id, per-tenant namespacing/rate-limits/encryption, fail-closed), isolation-model comparison, DO/DON'T, common mistakes, verification, and OWASP references."
+    },
+    {
+      "path": "multi-tenant-isolation.ts",
+      "kind": "code",
+      "language": "typescript",
+      "stacks": ["node-ts", "express", "fastify", "nextjs"],
+      "description": "Request-scoped tenant context via AsyncLocalStorage; server-side tenant resolution from a verified principal (no client-trusted tenant id); a TenantScopedRepo that injects tenant_id into every parameterized query and fails closed when no tenant is set; IDOR/BOLA-safe fetch-by-id (404 on cross-tenant); mass-assignment-safe insert/update (server-set tenant_id); per-tenant cache keys and storage paths; per-tenant rate limiting; per-tenant envelope encryption (AES-256-GCM, fresh nonce, tenant id bound into AEAD AAD); RLS-aware transaction wiring plus the PostgreSQL RLS SQL; Express middleware and a framework-agnostic core for Fastify/Next.js and background jobs."
+    },
+    {
+      "path": "multi-tenant-isolation.py",
+      "kind": "code",
+      "language": "python",
+      "stacks": ["python", "fastapi", "starlette", "postgres", "redis"],
+      "description": "The same model in async Python: a contextvars tenant context; trusted server-side tenant resolution; a TenantScopedRepo injecting tenant_id into every parameterized query and failing closed; IDOR/BOLA-safe fetch (404); mass-assignment-safe writes; per-tenant cache keys/storage paths; a per-tenant rate-limit dependency; per-tenant envelope encryption via cryptography AESGCM with the tenant id as associated data; an RLS-aware transaction context manager plus the PostgreSQL RLS SQL; FastAPI/Starlette middleware, dependencies, and a worker helper to re-establish tenant context in background jobs."
+    },
+    {
+      "path": "meta.json",
+      "kind": "meta",
+      "description": "Machine-readable metadata for this pattern."
+    }
+  ],
+  "owasp": [
+    "A01:2021 Broken Access Control",
+    "A02:2021 Cryptographic Failures",
+    "A04:2021 Insecure Design",
+    "API1:2023 Broken Object Level Authorization (BOLA)",
+    "API3:2023 Broken Object Property Level Authorization (BOPLA / mass assignment)",
+    "API4:2023 Unrestricted Resource Consumption",
+    "API5:2023 Broken Function Level Authorization",
+    "ASVS V4.2 (operation-level access control), V8.1 (general data protection)"
+  ],
+  "principles": [
+    "defense-in-depth",
+    "secure-by-default",
+    "least-privilege",
+    "fail-closed",
+    "validate-at-trust-boundaries",
+    "never-trust-client-input",
+    "deny-by-default"
+  ],
+  "disclaimer": "Raises the bar against the whole class of cross-tenant data-leak bugs by making un-scoped access structurally hard and failing closed; it does not make any system unhackable. Pair with strong authentication, input validation, continuous cross-tenant tests, monitoring/alerting on tenant mismatches, proper KMS key management, and a deliberate isolation model (shared-schema+RLS, schema-per-tenant, or database-per-tenant) chosen for your risk profile."
+}

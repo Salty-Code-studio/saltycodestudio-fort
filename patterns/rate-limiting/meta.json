@@ -1,0 +1,84 @@
+{
+  "name": "Rate Limiting & Throttling",
+  "slug": "rate-limiting",
+  "category": "abuse-prevention",
+  "threat": "Without throttling, a single client can abuse endpoints at machine speed: brute-forcing credentials, credential-stuffing leaked password lists, enumerating IDs/coupons/accounts, exhausting resources (DoS / denial-of-wallet on expensive routes), and abusing costly side-effects (email/SMS pumping). Maps to OWASP API4:2023 (Unrestricted Resource Consumption), API6:2023 (Unrestricted Access to Sensitive Business Flows), A07:2021 (Identification and Authentication Failures), and A04:2021 (Insecure Design).",
+  "tags": [
+    "rate-limiting",
+    "throttling",
+    "token-bucket",
+    "brute-force",
+    "credential-stuffing",
+    "anti-automation",
+    "dos",
+    "denial-of-wallet",
+    "redis",
+    "distributed",
+    "per-ip",
+    "per-account",
+    "auth-hardening",
+    "fail-closed",
+    "defense-in-depth",
+    "trusted-proxy",
+    "429",
+    "retry-after",
+    "owasp-api4",
+    "owasp-api6",
+    "owasp-a07",
+    "owasp-a04",
+    "owasp-asvs"
+  ],
+  "stacks": [
+    "node-ts",
+    "express",
+    "fastify",
+    "nextjs",
+    "python",
+    "fastapi",
+    "starlette",
+    "redis"
+  ],
+  "files": [
+    {
+      "path": "README.md",
+      "kind": "doc",
+      "description": "Threat, why it matters, the layered secure approach (token-bucket, per-IP + per-account, stricter auth limits, distributed Redis, fail-closed), DO/DON'T, common mistakes, verification, and OWASP references."
+    },
+    {
+      "path": "rate-limiting.ts",
+      "kind": "code",
+      "language": "typescript",
+      "stacks": ["node-ts", "express", "fastify", "nextjs"],
+      "description": "Redis-backed atomic token-bucket limiter (Lua) with trusted-proxy IP resolution, per-IP/per-account/strict-auth presets, multi-dimension enforcement, fail-closed-by-default, 429 + RateLimit-* headers, and Express middleware plus a framework-agnostic core for Fastify/Next.js."
+    },
+    {
+      "path": "rate-limiting.py",
+      "kind": "code",
+      "language": "python",
+      "stacks": ["python", "fastapi", "starlette", "redis"],
+      "description": "Same atomic token-bucket via Redis Lua, exposed as a FastAPI dependency factory and an ASGI global-cap middleware, with trusted-proxy IP resolution, per-IP/per-account/strict-auth presets, multi-dimension enforcement, fail-closed-by-default, and 429 + RateLimit-* headers."
+    },
+    {
+      "path": "meta.json",
+      "kind": "meta",
+      "description": "Machine-readable metadata for this pattern."
+    }
+  ],
+  "owasp": [
+    "API4:2023 Unrestricted Resource Consumption",
+    "API6:2023 Unrestricted Access to Sensitive Business Flows",
+    "A07:2021 Identification and Authentication Failures",
+    "A04:2021 Insecure Design",
+    "ASVS V2.2.1 / V11.2 (anti-automation, business-logic abuse)"
+  ],
+  "principles": [
+    "defense-in-depth",
+    "secure-by-default",
+    "least-privilege",
+    "fail-closed",
+    "validate-at-trust-boundaries",
+    "never-trust-client-input",
+    "deny-by-default"
+  ],
+  "disclaimer": "Raises the bar against automated abuse; does not make any system unhackable. Pair with MFA, account lockout/step-up, CAPTCHA on the worst flows, breached-password checks, a WAF/CDN edge limit, and monitoring/alerting on 429 spikes."
+}

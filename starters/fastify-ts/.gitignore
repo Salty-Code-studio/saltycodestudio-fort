@@ -1,0 +1,16 @@
+# Dependencies / build
+node_modules/
+dist/
+coverage/
+
+# Secrets -- NEVER commit a real env file
+.env
+.env.*
+!.env.example
+
+# Logs / OS / editor cruft
+*.log
+npm-debug.log*
+.DS_Store
+.idea/
+.vscode/

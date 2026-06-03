@@ -1,0 +1,74 @@
+{
+  "name": "Secure File Uploads",
+  "slug": "file-upload-security",
+  "category": "input-validation-and-data-access",
+  "threat": "Attacker-controlled file bytes, filename, and Content-Type uploaded and later served, enabling remote code execution via executable uploads, stored XSS (SVG/HTML/polyglots), path traversal and file overwrite, decompression/image-bomb DoS, malware hosting, and IDOR on download. Maps to OWASP Top 10 A04:2021 Insecure Design and A05:2021 Security Misconfiguration, with paths into A03 Injection (stored XSS), A01 Broken Access Control (IDOR), and A08 Software and Data Integrity Failures.",
+  "tags": [
+    "file-upload",
+    "content-type-validation",
+    "magic-bytes",
+    "allow-list",
+    "size-limits",
+    "object-storage",
+    "outside-webroot",
+    "randomized-filenames",
+    "antivirus-scan",
+    "clamav",
+    "signed-urls",
+    "presigned-urls",
+    "never-execute",
+    "stored-xss",
+    "svg",
+    "path-traversal",
+    "idor",
+    "dos",
+    "decompression-bomb",
+    "fail-closed",
+    "deny-by-default",
+    "defense-in-depth",
+    "least-privilege",
+    "owasp-a04",
+    "owasp-a05",
+    "owasp-a01",
+    "owasp-a03",
+    "owasp-a08"
+  ],
+  "stacks": [
+    "node-ts",
+    "express",
+    "fastify",
+    "nextjs",
+    "multer",
+    "busboy",
+    "file-type",
+    "aws-sdk-s3",
+    "clamav",
+    "python",
+    "fastapi",
+    "starlette",
+    "python-magic",
+    "boto3",
+    "pydantic"
+  ],
+  "files": [
+    {
+      "path": "README.md",
+      "type": "doc",
+      "description": "The threat, why it matters, the secure approach, DO/DON'T, common mistakes, verification, and OWASP references."
+    },
+    {
+      "path": "file-upload-security.ts",
+      "type": "code",
+      "language": "typescript",
+      "stack": "node-ts",
+      "description": "Content-based type detection vs allow-list (magic bytes), streaming size/count limits, random UUID storage keys, storage outside the web root and to S3, ClamAV scan gating, authorized short-lived signed-URL downloads, hardened headers. Usable in Express/Fastify/Next.js."
+    },
+    {
+      "path": "file-upload-security.py",
+      "type": "code",
+      "language": "python",
+      "stack": "fastapi",
+      "description": "Streaming size cap, magic-byte content detection vs allow-list with extension/MIME cross-check, random UUID storage keys, storage outside the web root and to S3 (boto3), ClamAV scan gating, authorized signed-URL downloads, hardened headers."
+    }
+  ]
+}

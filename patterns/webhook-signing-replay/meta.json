@@ -1,0 +1,57 @@
+{
+  "name": "Webhook Signature Verification & Replay Protection",
+  "slug": "webhook-signing-replay",
+  "category": "api-security",
+  "threat": "Forged, tampered, or replayed inbound webhooks: a publicly-reachable webhook endpoint that acts on requests without verifying their origin lets an attacker forge events (the body is fully attacker-controlled), tamper with intercepted real events, or capture one legitimately-signed delivery and replay it many times — driving fraudulent payments, privilege escalation, duplicate fulfillment, or unauthorized deploys.",
+  "tags": [
+    "webhooks",
+    "hmac",
+    "hmac-sha256",
+    "signature-verification",
+    "constant-time-comparison",
+    "replay-protection",
+    "nonce",
+    "idempotency",
+    "timestamp-tolerance",
+    "raw-body",
+    "stripe-signature",
+    "github-x-hub-signature",
+    "secret-rotation",
+    "fail-closed",
+    "defense-in-depth",
+    "owasp"
+  ],
+  "stacks": [
+    "node-ts",
+    "express",
+    "fastify",
+    "nextjs",
+    "python",
+    "fastapi"
+  ],
+  "files": [
+    "README.md",
+    "meta.json",
+    "webhook-signing-replay.ts",
+    "webhook-signing-replay.py"
+  ],
+  "owaspRefs": [
+    "https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html",
+    "https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html",
+    "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html",
+    "https://owasp.org/API-Security/editions/2023/en/0x11-t10/",
+    "ASVS-V13",
+    "ASVS-V11",
+    "API2:2023",
+    "API8:2023"
+  ],
+  "philosophy": [
+    "defense-in-depth",
+    "secure-by-default",
+    "least-privilege",
+    "fail-closed",
+    "validate-at-trust-boundaries",
+    "never-trust-client-input",
+    "deny-by-default"
+  ]
+}

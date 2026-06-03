@@ -1,0 +1,1680 @@
+[
+  {
+    "name": "Rate Limiting & Throttling",
+    "slug": "rate-limiting",
+    "category": "abuse-prevention",
+    "threat": "Without throttling, a single client can abuse endpoints at machine speed: brute-forcing credentials, credential-stuffing leaked password lists, enumerating IDs/coupons/accounts, exhausting resources (DoS / denial-of-wallet on expensive routes), and abusing costly side-effects (email/SMS pumping). Maps to OWASP API4:2023 (Unrestricted Resource Consumption), API6:2023 (Unrestricted Access to Sensitive Business Flows), A07:2021 (Identification and Authentication Failures), and A04:2021 (Insecure Design).",
+    "tags": [
+      "rate-limiting",
+      "throttling",
+      "token-bucket",
+      "brute-force",
+      "credential-stuffing",
+      "anti-automation",
+      "dos",
+      "denial-of-wallet",
+      "redis",
+      "distributed",
+      "per-ip",
+      "per-account",
+      "auth-hardening",
+      "fail-closed",
+      "defense-in-depth",
+      "trusted-proxy",
+      "429",
+      "retry-after",
+      "owasp-api4",
+      "owasp-api6",
+      "owasp-a07",
+      "owasp-a04",
+      "owasp-asvs"
+    ],
+    "stacks": [
+      "node-ts",
+      "express",
+      "fastify",
+      "nextjs",
+      "python",
+      "fastapi",
+      "starlette",
+      "redis"
+    ],
+    "files": [
+      {
+        "path": "README.md",
+        "kind": "doc",
+        "description": "Threat, why it matters, the layered secure approach (token-bucket, per-IP + per-account, stricter auth limits, distributed Redis, fail-closed), DO/DON'T, common mistakes, verification, and OWASP references."
+      },
+      {
+        "path": "rate-limiting.ts",
+        "kind": "code",
+        "language": "typescript",
+        "stacks": [
+          "node-ts",
+          "express",
+          "fastify",
+          "nextjs"
+        ],
+        "description": "Redis-backed atomic token-bucket limiter (Lua) with trusted-proxy IP resolution, per-IP/per-account/strict-auth presets, multi-dimension enforcement, fail-closed-by-default, 429 + RateLimit-* headers, and Express middleware plus a framework-agnostic core for Fastify/Next.js."
+      },
+      {
+        "path": "rate-limiting.py",
+        "kind": "code",
+        "language": "python",
+        "stacks": [
+          "python",
+          "fastapi",
+          "starlette",
+          "redis"
+        ],
+        "description": "Same atomic token-bucket via Redis Lua, exposed as a FastAPI dependency factory and an ASGI global-cap middleware, with trusted-proxy IP resolution, per-IP/per-account/strict-auth presets, multi-dimension enforcement, fail-closed-by-default, and 429 + RateLimit-* headers."
+      },
+      {
+        "path": "meta.json",
+        "kind": "meta",
+        "description": "Machine-readable metadata for this pattern."
+      }
+    ],
+    "owasp": [
+      "API4:2023 Unrestricted Resource Consumption",
+      "API6:2023 Unrestricted Access to Sensitive Business Flows",
+      "A07:2021 Identification and Authentication Failures",
+      "A04:2021 Insecure Design",
+      "ASVS V2.2.1 / V11.2 (anti-automation, business-logic abuse)"
+    ],
+    "principles": [
+      "defense-in-depth",
+      "secure-by-default",
+      "least-privilege",
+      "fail-closed",
+      "validate-at-trust-boundaries",
+      "never-trust-client-input",
+      "deny-by-default"
+    ],
+    "disclaimer": "Raises the bar against automated abuse; does not make any system unhackable. Pair with MFA, account lockout/step-up, CAPTCHA on the worst flows, breached-password checks, a WAF/CDN edge limit, and monitoring/alerting on 429 spikes.",
+    "path": "patterns/rate-limiting"
+  },
+  {
+    "name": "Authorization: Deny-by-Default RBAC + ABAC",
+    "slug": "authz-rbac-abac",
+    "category": "Access Control",
+    "threat": "Broken Access Control (OWASP A01:2021). Attackers exploit missing or weak authorization to read or mutate resources they don't own (IDOR/BOLA), invoke privileged functions (Broken Function Level Authorization), or escalate privilege via mass assignment (BOPLA). A central, deny-by-default policy combining RBAC capability checks with ABAC/ownership object-level checks raises the bar against the most common breach class.",
+    "tags": [
+      "authorization",
+      "access-control",
+      "rbac",
+      "abac",
+      "deny-by-default",
+      "fail-closed",
+      "least-privilege",
+      "idor",
+      "bola",
+      "privilege-escalation",
+      "mass-assignment",
+      "ownership-check",
+      "tenant-isolation",
+      "central-policy",
+      "owasp-a01",
+      "defense-in-depth"
+    ],
+    "stacks": [
+      "node-ts",
+      "express",
+      "fastify",
+      "nextjs",
+      "python",
+      "fastapi"
+    ],
+    "files": [
+      "README.md",
+      "meta.json",
+      "authz-rbac-abac.ts",
+      "authz-rbac-abac.py"
+    ],
+    "path": "patterns/authz-rbac-abac"
+  },
+  {
+    "name": "Multi-Tenant Data Isolation",
+    "slug": "multi-tenant-isolation",
+    "category": "Access Control",
+    "threat": "Cross-tenant data leakage: tenant A reading, modifying, or deleting tenant B's data in a shared deployment. Caused by a forgotten tenant scope on a query, cross-tenant IDOR/BOLA (loading a record by id with no tenant check), tenant spoofing (trusting a client-supplied tenant id), mass-assignment of tenant_id (BOPLA), unscoped shared resources (caches, storage, search, jobs), a single global rate budget (noisy-neighbour DoS), or a single global encryption key (one leak exposes all tenants). Maps to OWASP A01:2021 (Broken Access Control), API1:2023 (BOLA), API5:2023 (Broken Function Level Authorization), API3:2023 (BOPLA / mass assignment), API4:2023 (Unrestricted Resource Consumption), A04:2021 (Insecure Design), and A02:2021 (Cryptographic Failures). The fix is architectural and layered: derive tenant from trusted server state, carry it in request-scoped context, scope every query by construction, back it with database row-level security, re-check object ownership on fetch-by-id, set tenant_id server-side, namespace shared resources, and apply per-tenant rate limits and encryption keys — all fail-closed.",
+    "tags": [
+      "multi-tenancy",
+      "tenant-isolation",
+      "data-isolation",
+      "access-control",
+      "cross-tenant",
+      "idor",
+      "bola",
+      "bopla",
+      "mass-assignment",
+      "row-level-security",
+      "rls",
+      "postgres-rls",
+      "tenant-scoping",
+      "query-scoping",
+      "tenant-context",
+      "asynclocalstorage",
+      "contextvars",
+      "request-scoped",
+      "per-tenant-rate-limit",
+      "per-tenant-encryption",
+      "envelope-encryption",
+      "aead",
+      "aes-256-gcm",
+      "crypto-shredding",
+      "key-isolation",
+      "tenant-namespacing",
+      "noisy-neighbour",
+      "deny-by-default",
+      "fail-closed",
+      "least-privilege",
+      "secure-by-default",
+      "defense-in-depth",
+      "parameterized-queries",
+      "saas",
+      "owasp-a01",
+      "owasp-a02",
+      "owasp-a04",
+      "owasp-api1",
+      "owasp-api3",
+      "owasp-api4",
+      "owasp-api5",
+      "owasp-asvs"
+    ],
+    "stacks": [
+      "node-ts",
+      "express",
+      "fastify",
+      "nextjs",
+      "python",
+      "fastapi",
+      "starlette",
+      "postgres",
+      "redis"
+    ],
+    "files": [
+      {
+        "path": "README.md",
+        "kind": "doc",
+        "description": "The threat (cross-tenant leakage, IDOR/BOLA, spoofing, mass assignment, shared-resource bleed, noisy-neighbour, global keys), why it matters, the layered secure approach (trusted tenant resolution, request-scoped context, scoped-by-construction queries, PostgreSQL RLS backstop, object-level checks, server-set tenant_id, per-tenant namespacing/rate-limits/encryption, fail-closed), isolation-model comparison, DO/DON'T, common mistakes, verification, and OWASP references."
+      },
+      {
+        "path": "multi-tenant-isolation.ts",
+        "kind": "code",
+        "language": "typescript",
+        "stacks": [
+          "node-ts",
+          "express",
+          "fastify",
+          "nextjs"
+        ],
+        "description": "Request-scoped tenant context via AsyncLocalStorage; server-side tenant resolution from a verified principal (no client-trusted tenant id); a TenantScopedRepo that injects tenant_id into every parameterized query and fails closed when no tenant is set; IDOR/BOLA-safe fetch-by-id (404 on cross-tenant); mass-assignment-safe insert/update (server-set tenant_id); per-tenant cache keys and storage paths; per-tenant rate limiting; per-tenant envelope encryption (AES-256-GCM, fresh nonce, tenant id bound into AEAD AAD); RLS-aware transaction wiring plus the PostgreSQL RLS SQL; Express middleware and a framework-agnostic core for Fastify/Next.js and background jobs."
+      },
+      {
+        "path": "multi-tenant-isolation.py",
+        "kind": "code",
+        "language": "python",
+        "stacks": [
+          "python",
+          "fastapi",
+          "starlette",
+          "postgres",
+          "redis"
+        ],
+        "description": "The same model in async Python: a contextvars tenant context; trusted server-side tenant resolution; a TenantScopedRepo injecting tenant_id into every parameterized query and failing closed; IDOR/BOLA-safe fetch (404); mass-assignment-safe writes; per-tenant cache keys/storage paths; a per-tenant rate-limit dependency; per-tenant envelope encryption via cryptography AESGCM with the tenant id as associated data; an RLS-aware transaction context manager plus the PostgreSQL RLS SQL; FastAPI/Starlette middleware, dependencies, and a worker helper to re-establish tenant context in background jobs."
+      },
+      {
+        "path": "meta.json",
+        "kind": "meta",
+        "description": "Machine-readable metadata for this pattern."
+      }
+    ],
+    "owasp": [
+      "A01:2021 Broken Access Control",
+      "A02:2021 Cryptographic Failures",
+      "A04:2021 Insecure Design",
+      "API1:2023 Broken Object Level Authorization (BOLA)",
+      "API3:2023 Broken Object Property Level Authorization (BOPLA / mass assignment)",
+      "API4:2023 Unrestricted Resource Consumption",
+      "API5:2023 Broken Function Level Authorization",
+      "ASVS V4.2 (operation-level access control), V8.1 (general data protection)"
+    ],
+    "principles": [
+      "defense-in-depth",
+      "secure-by-default",
+      "least-privilege",
+      "fail-closed",
+      "validate-at-trust-boundaries",
+      "never-trust-client-input",
+      "deny-by-default"
+    ],
+    "disclaimer": "Raises the bar against the whole class of cross-tenant data-leak bugs by making un-scoped access structurally hard and failing closed; it does not make any system unhackable. Pair with strong authentication, input validation, continuous cross-tenant tests, monitoring/alerting on tenant mismatches, proper KMS key management, and a deliberate isolation model (shared-schema+RLS, schema-per-tenant, or database-per-tenant) chosen for your risk profile.",
+    "path": "patterns/multi-tenant-isolation"
+  },
+  {
+    "name": "Account Security — Protect the Account, Not Just the Login",
+    "slug": "account-security",
+    "category": "Account Protection",
+    "threat": "Authentication is only the front door; the account itself is the asset, and attackers go after it from every side. This pattern hardens the account lifecycle against credential stuffing and targeted brute force (per-account AND per-IP throttling with progressive, fail-closed lockout), weak or replayable MFA (RFC 6238 TOTP with a constant-time check, a single-use consumed-step replay guard, and hashed single-use recovery codes), session and device sprawl (opaque hashed sessions bound to a device, listable and individually or globally revocable on compromise), suspicious and impossible-travel logins (risk scoring that escalates to step-up or block), account enumeration on password reset (identical responses and matched timing whether or not the account exists, with single-use hashed short-lived tokens and full session revocation on reset), and account-takeover via email change (double opt-in confirmation of the new address, an undo window to the old address, and fail-closed uniqueness checks that close the request-to-confirm TOCTOU window) — the cluster of weaknesses under OWASP A07:2021 Identification & Authentication Failures and A04:2021 Insecure Design.",
+    "tags": [
+      "account-security",
+      "account-takeover",
+      "brute-force",
+      "credential-stuffing",
+      "login-throttling",
+      "account-lockout",
+      "progressive-backoff",
+      "rate-limiting",
+      "mfa",
+      "totp",
+      "rfc6238",
+      "recovery-codes",
+      "replay-protection",
+      "session-management",
+      "device-management",
+      "session-revocation",
+      "global-sign-out",
+      "risk-based-authentication",
+      "step-up-auth",
+      "impossible-travel",
+      "suspicious-login",
+      "password-reset",
+      "account-enumeration",
+      "timing-attack",
+      "constant-time",
+      "email-change",
+      "double-opt-in",
+      "undo-window",
+      "fail-closed",
+      "deny-by-default",
+      "least-privilege",
+      "secure-cookies",
+      "httponly",
+      "samesite",
+      "owasp-a07",
+      "owasp-a04",
+      "owasp-asvs"
+    ],
+    "stacks": [
+      "node-ts",
+      "express",
+      "fastify",
+      "nextjs",
+      "python",
+      "fastapi"
+    ],
+    "files": [
+      {
+        "path": "README.md",
+        "type": "doc",
+        "description": "Threat, why it matters, the secure approach (per-account + per-IP throttling with progressive fail-closed lockout, replay-resistant TOTP MFA + single-use hashed recovery codes, hashed device-bound revocable sessions, risk-based step-up/block, enumeration-free password reset with hashed single-use tokens, and double-opt-in email change with an undo window), DO/DON'T, common mistakes, negative tests, and OWASP references."
+      },
+      {
+        "path": "account-security.ts",
+        "type": "code",
+        "language": "typescript",
+        "stacks": [
+          "node-ts",
+          "express",
+          "fastify",
+          "nextjs"
+        ],
+        "description": "Framework-agnostic TypeScript implementation using ioredis + otpauth: per-account and per-IP login throttling with exponential-backoff lockout (fail-closed on store error), RFC 6238 TOTP verification with a constant-time consumed-step replay guard, single-use hashed recovery codes, opaque device-bound sessions stored hashed with single/global revocation, heuristic login-risk scoring (new device, new country, impossible travel, Tor/bad IP) that grades to allow/step-up/block, enumeration-free password reset (matched timing + hashed single-use short-lived tokens + full session revocation), and double-opt-in email change with fail-closed uniqueness checks and an undo window. Pluggable store interfaces; trusted-proxy IP resolution. Illustrative Express login handler at the bottom.",
+        "dependencies": [
+          "ioredis",
+          "otpauth"
+        ],
+        "secrets": "ACCOUNT_TOKEN_PEPPER (HMAC key for token hashing, base64 >= 32 bytes) and REDIS_URL loaded from environment or a secrets manager — never hardcoded; refuses to run a sensitive path without the pepper."
+      },
+      {
+        "path": "account-security.py",
+        "type": "code",
+        "language": "python",
+        "stacks": [
+          "python",
+          "fastapi"
+        ],
+        "description": "FastAPI implementation using redis.asyncio + pyotp, mirroring the TypeScript feature-for-feature: per-account and per-IP throttling with pipelined (TTL-safe) exponential-backoff lockout that fails closed, RFC 6238 TOTP with a constant-time consumed-step replay guard, single-use hashed recovery codes, hashed device-bound revocable sessions, heuristic login-risk scoring to allow/step-up/block, enumeration-free password reset (background mail dispatch + matched timing + hashed single-use tokens + session revocation), and double-opt-in email change with fail-closed uniqueness checks and an undo window. Pluggable store protocols; trusted-proxy IP resolution; illustrative FastAPI login router guarded behind an optional import.",
+        "dependencies": [
+          "redis",
+          "pyotp",
+          "fastapi",
+          "pydantic"
+        ],
+        "secrets": "ACCOUNT_TOKEN_PEPPER (HMAC key for token hashing, base64 >= 32 bytes) and REDIS_URL loaded from environment or a secrets manager — never hardcoded; refuses to run a sensitive path without the pepper."
+      }
+    ],
+    "path": "patterns/account-security"
+  },
+  {
+    "name": "API Object-Level Authorization: BOLA/IDOR, Mass Assignment, Excessive Data Exposure",
+    "slug": "api-bola-idor-mass-assignment",
+    "category": "API Security / Access Control",
+    "threat": "Object-level authorization failures are the most common API breach class. BOLA/IDOR (OWASP API1:2023) lets an authenticated caller read or mutate objects they don't own by editing an ID — authentication does not imply ownership. Mass assignment (BOPLA, API3:2023) lets clients write privileged fields (role, balance, ownerId) by binding the raw request body to internal objects. Excessive data exposure (also API3:2023) leaks secrets and other users' PII by serializing raw DB rows. Unbounded queries (API4:2023) enable full-table exfiltration and DoS. The fix is defense-in-depth: verify ownership at the object (scoped queries, fail-closed 404), allowlist writable fields on input, allowlist returned fields via output DTOs, and cap pagination.",
+    "tags": [
+      "api-security",
+      "bola",
+      "idor",
+      "object-level-authorization",
+      "mass-assignment",
+      "bopla",
+      "excessive-data-exposure",
+      "ownership-check",
+      "tenant-isolation",
+      "allowlist",
+      "input-validation",
+      "response-dto",
+      "pagination-cap",
+      "fail-closed",
+      "deny-by-default",
+      "least-privilege",
+      "defense-in-depth",
+      "never-trust-client-input",
+      "parameterized-queries",
+      "owasp-api1",
+      "owasp-api3",
+      "owasp-api4",
+      "owasp-a01"
+    ],
+    "stacks": [
+      "node-ts",
+      "express",
+      "fastify",
+      "nextjs",
+      "python",
+      "fastapi"
+    ],
+    "files": [
+      "README.md",
+      "meta.json",
+      "api-bola-idor-mass-assignment.ts",
+      "api-bola-idor-mass-assignment.py"
+    ],
+    "path": "patterns/api-bola-idor-mass-assignment"
+  },
+  {
+    "name": "Webhook Signature Verification & Replay Protection",
+    "slug": "webhook-signing-replay",
+    "category": "api-security",
+    "threat": "Forged, tampered, or replayed inbound webhooks: a publicly-reachable webhook endpoint that acts on requests without verifying their origin lets an attacker forge events (the body is fully attacker-controlled), tamper with intercepted real events, or capture one legitimately-signed delivery and replay it many times — driving fraudulent payments, privilege escalation, duplicate fulfillment, or unauthorized deploys.",
+    "tags": [
+      "webhooks",
+      "hmac",
+      "hmac-sha256",
+      "signature-verification",
+      "constant-time-comparison",
+      "replay-protection",
+      "nonce",
+      "idempotency",
+      "timestamp-tolerance",
+      "raw-body",
+      "stripe-signature",
+      "github-x-hub-signature",
+      "secret-rotation",
+      "fail-closed",
+      "defense-in-depth",
+      "owasp"
+    ],
+    "stacks": [
+      "node-ts",
+      "express",
+      "fastify",
+      "nextjs",
+      "python",
+      "fastapi"
+    ],
+    "files": [
+      "README.md",
+      "meta.json",
+      "webhook-signing-replay.ts",
+      "webhook-signing-replay.py"
+    ],
+    "owaspRefs": [
+      "https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html",
+      "https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html",
+      "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html",
+      "https://owasp.org/API-Security/editions/2023/en/0x11-t10/",
+      "ASVS-V13",
+      "ASVS-V11",
+      "API2:2023",
+      "API8:2023"
+    ],
+    "philosophy": [
+      "defense-in-depth",
+      "secure-by-default",
+      "least-privilege",
+      "fail-closed",
+      "validate-at-trust-boundaries",
+      "never-trust-client-input",
+      "deny-by-default"
+    ],
+    "path": "patterns/webhook-signing-replay"
+  },
+  {
+    "name": "OAuth 2.0 / OIDC Authorization Code Flow with PKCE",
+    "slug": "authn-oauth-pkce",
+    "category": "authentication",
+    "threat": "Authorization-code interception, login/OAuth CSRF, ID-token replay & forgery, token substitution (audience confusion), open-redirect / IdP mix-up, and token leakage in social-login and delegated-authorization flows. Maps to OWASP A07:2021 (Identification & Authentication Failures) and A01:2021 (Broken Access Control).",
+    "tags": [
+      "oauth2",
+      "oidc",
+      "openid-connect",
+      "pkce",
+      "authorization-code-flow",
+      "state-csrf",
+      "nonce",
+      "id-token-validation",
+      "jwks",
+      "social-login",
+      "csrf",
+      "token-storage",
+      "defense-in-depth",
+      "fail-closed",
+      "least-privilege",
+      "owasp-a07",
+      "owasp-a01",
+      "rfc7636",
+      "rfc9700",
+      "oauth2.1"
+    ],
+    "stacks": [
+      "node-ts",
+      "express",
+      "fastify",
+      "nextjs",
+      "python",
+      "fastapi"
+    ],
+    "files": [
+      "README.md",
+      "meta.json",
+      "authn-oauth-pkce.ts",
+      "authn-oauth-pkce.py"
+    ],
+    "owasp": [
+      "A07:2021 Identification and Authentication Failures",
+      "A01:2021 Broken Access Control"
+    ],
+    "references": [
+      "https://datatracker.ietf.org/doc/html/rfc7636",
+      "https://datatracker.ietf.org/doc/html/rfc6749",
+      "https://datatracker.ietf.org/doc/html/rfc9700",
+      "https://datatracker.ietf.org/doc/html/draft-ietf-oauth-v2-1",
+      "https://openid.net/specs/openid-connect-core-1_0.html",
+      "https://cheatsheetseries.owasp.org/cheatsheets/OAuth2_Cheat_Sheet.html",
+      "https://owasp.org/Top10/A07_2021-Identification_and_Authentication_Failures/"
+    ],
+    "disclaimer": "Hardened best-practice reference, not a guarantee. No auth flow is unhackable. Pair with threat modeling, independent review, pentesting, dependency scanning, and monitoring.",
+    "path": "patterns/authn-oauth-pkce"
+  },
+  {
+    "name": "Password Hashing & Storage",
+    "slug": "password-hashing",
+    "category": "authentication",
+    "threat": "Offline credential recovery and account compromise after a database breach: weak or absent password hashing (plaintext, MD5/SHA-1/SHA-256, unsalted, or fast hashes) lets an attacker who exfiltrates the user table crack passwords cheaply at scale, and reused/breached passwords enable credential stuffing. Maps to OWASP Top 10 A02:2021 Cryptographic Failures and A07:2021 Identification and Authentication Failures.",
+    "tags": [
+      "password",
+      "hashing",
+      "argon2",
+      "argon2id",
+      "bcrypt",
+      "salt",
+      "pepper",
+      "hmac",
+      "constant-time",
+      "timing-attack",
+      "user-enumeration",
+      "credential-stuffing",
+      "breached-password",
+      "haveibeenpwned",
+      "hibp",
+      "k-anonymity",
+      "rehash-on-login",
+      "nist-800-63b",
+      "owasp-a02",
+      "owasp-a07",
+      "defense-in-depth",
+      "fail-closed"
+    ],
+    "stacks": [
+      "node-ts",
+      "express",
+      "fastify",
+      "nextjs",
+      "python",
+      "fastapi"
+    ],
+    "files": [
+      {
+        "path": "README.md",
+        "kind": "doc",
+        "description": "Threat, why it matters, the secure approach, DO/DON'T, common mistakes, verification, and OWASP references."
+      },
+      {
+        "path": "password-hashing.ts",
+        "kind": "code",
+        "stack": "node-ts",
+        "language": "typescript",
+        "description": "Argon2id hashing with OWASP params, optional HMAC pepper, constant-time verify + dummy-verify anti-enumeration, rehash-on-login, and HIBP k-anonymity breach check. Usable from Express/Fastify/Next.js.",
+        "dependencies": [
+          "argon2"
+        ]
+      },
+      {
+        "path": "password-hashing.py",
+        "kind": "code",
+        "stack": "fastapi",
+        "language": "python",
+        "description": "Argon2id (argon2-cffi) hashing with OWASP params, optional HMAC pepper, constant-time verify + dummy-verify anti-enumeration, rehash-on-login, and HIBP k-anonymity breach check. Includes a FastAPI router example.",
+        "dependencies": [
+          "argon2-cffi",
+          "httpx",
+          "fastapi",
+          "pydantic"
+        ]
+      }
+    ],
+    "path": "patterns/password-hashing"
+  },
+  {
+    "name": "Passwordless Auth (Magic Link & Email OTP) + TOTP MFA",
+    "slug": "authn-passwordless-mfa",
+    "category": "authentication",
+    "threat": "Account takeover via phishing, credential stuffing, brute force, token replay, link/OTP interception, enumeration, and weak second factors. Passwordless flows that are naively built leak whether an account exists, accept reusable or never-expiring tokens, compare secrets with timing-variable equality, or let an attacker enroll their own MFA device on a victim's session.",
+    "tags": [
+      "authentication",
+      "passwordless",
+      "magic-link",
+      "email-otp",
+      "mfa",
+      "2fa",
+      "totp",
+      "rfc6238",
+      "rfc4226",
+      "signed-tokens",
+      "single-use-tokens",
+      "anti-replay",
+      "rate-limiting",
+      "constant-time-comparison",
+      "user-enumeration",
+      "owasp-asvs-v2",
+      "owasp-a07"
+    ],
+    "stacks": [
+      "node-ts",
+      "express",
+      "fastify",
+      "next",
+      "python",
+      "fastapi"
+    ],
+    "files": [
+      "README.md",
+      "meta.json",
+      "authn-passwordless-mfa.ts",
+      "authn-passwordless-mfa.py"
+    ],
+    "path": "patterns/authn-passwordless-mfa"
+  },
+  {
+    "name": "Hardened Server-Side Sessions",
+    "slug": "authn-session",
+    "category": "Authentication & Session Management",
+    "threat": "Session hijacking, session fixation, privilege-change token replay, and indefinite/over-long sessions that enable account takeover without a password (OWASP A07 Identification and Authentication Failures; A01 Broken Access Control).",
+    "tags": [
+      "authentication",
+      "session-management",
+      "session-fixation",
+      "session-hijacking",
+      "cookies",
+      "httponly",
+      "secure-cookie",
+      "samesite",
+      "__host-prefix",
+      "csrf-baseline",
+      "idle-timeout",
+      "absolute-timeout",
+      "session-rotation",
+      "server-side-store",
+      "csprng",
+      "fail-closed",
+      "defense-in-depth",
+      "least-privilege",
+      "owasp-a07",
+      "owasp-asvs-v3"
+    ],
+    "stacks": [
+      "node-ts",
+      "express",
+      "fastify",
+      "nextjs",
+      "python",
+      "fastapi"
+    ],
+    "files": [
+      "README.md",
+      "meta.json",
+      "authn-session.ts",
+      "authn-session.py"
+    ],
+    "path": "patterns/authn-session"
+  },
+  {
+    "name": "JWT Authentication — Done Right",
+    "slug": "authn-jwt",
+    "category": "Authentication & Session Management",
+    "threat": "JWTs are stateless bearer credentials: a forged or stolen token grants full account access with no password and often no trace. This pattern hardens against alg=none bypass, RS256/HS256 algorithm confusion, token theft via insecure storage, replay of long-lived or post-logout tokens, audience/issuer confusion across services and tenants, kid/key confusion, weak or hardcoded signing secrets, and refresh-token reuse — full account takeover under OWASP A07:2021 Identification & Authentication Failures.",
+    "tags": [
+      "jwt",
+      "authentication",
+      "session-management",
+      "access-token",
+      "refresh-token",
+      "token-rotation",
+      "reuse-detection",
+      "algorithm-pinning",
+      "alg-none",
+      "algorithm-confusion",
+      "audience-validation",
+      "issuer-validation",
+      "revocation",
+      "denylist",
+      "logout",
+      "secure-cookies",
+      "httponly",
+      "samesite",
+      "fail-closed",
+      "least-privilege",
+      "bearer-token",
+      "owasp-a07",
+      "rfc8725",
+      "rfc9700"
+    ],
+    "stacks": [
+      "node-ts",
+      "express",
+      "fastify",
+      "nextjs",
+      "python",
+      "fastapi"
+    ],
+    "files": [
+      {
+        "path": "README.md",
+        "type": "doc",
+        "description": "Threat, why it matters, the secure approach (split tokens, rotation + reuse detection, algorithm pinning, aud/iss checks, revocation/denylist, secure storage), DO/DON'T, common mistakes, negative tests, and OWASP/RFC references."
+      },
+      {
+        "path": "authn-jwt.ts",
+        "type": "code",
+        "language": "typescript",
+        "stacks": [
+          "node-ts",
+          "express",
+          "fastify",
+          "nextjs"
+        ],
+        "description": "Framework-agnostic TypeScript implementation using jose: short-lived access JWTs, opaque rotating single-use refresh tokens (stored hashed) with family-based reuse detection, pinned algorithm allowlist (rejects alg=none and confusion), aud/iss/exp validation, token-version + jti denylist revocation, and secure-cookie helpers. Pluggable store interface; in-memory reference impl marked for replacement.",
+        "dependencies": [
+          "jose"
+        ],
+        "secrets": "JWT signing keys/HMAC secret loaded from environment or a secrets manager — never hardcoded."
+      },
+      {
+        "path": "authn-jwt.py",
+        "type": "code",
+        "language": "python",
+        "stacks": [
+          "python",
+          "fastapi"
+        ],
+        "description": "FastAPI implementation using PyJWT: short-lived access JWTs, opaque rotating single-use refresh tokens (stored hashed) with family-based reuse detection, explicit algorithms/audience/issuer enforcement (rejects alg=none and confusion), token-version + jti denylist revocation, a fail-closed auth dependency, and secure-cookie helpers. Pluggable store protocol; in-memory reference impl marked for replacement.",
+        "dependencies": [
+          "pyjwt",
+          "fastapi"
+        ],
+        "secrets": "JWT signing keys/HMAC secret loaded from environment or a secrets manager — never hardcoded."
+      }
+    ],
+    "path": "patterns/authn-jwt"
+  },
+  {
+    "name": "Idempotency Keys & Concurrency Control",
+    "slug": "idempotency-concurrency",
+    "category": "business-logic-integrity",
+    "threat": "Mutating endpoints that are not idempotent run their side effect again on every retry (double-click, mobile timeout, LB/gateway retry, queue redelivery, webhook re-send) — double-charging cards, double-shipping orders, double-crediting wallets. Concurrently, two requests can read-check-write the same row and interleave (TOCTOU), producing lost updates and double-spend: negative balances, oversold inventory, coupons/one-time tokens used twice. Attackers trigger this deliberately by firing parallel requests at the same instant. Maps to OWASP A04:2021 (Insecure Design), A01:2021 (Broken Access Control, via unscoped keys), API6:2023 (Unrestricted Access to Sensitive Business Flows), WSTG-BUSL-09 (race conditions), and CWE-362 / CWE-367 / CWE-837.",
+    "tags": [
+      "idempotency",
+      "idempotency-key",
+      "concurrency",
+      "optimistic-locking",
+      "row-versioning",
+      "compare-and-swap",
+      "double-spend",
+      "double-charge",
+      "race-condition",
+      "toctou",
+      "lost-update",
+      "safe-retries",
+      "at-most-once",
+      "payments",
+      "atomic-update",
+      "unique-constraint",
+      "fail-closed",
+      "deny-by-default",
+      "defense-in-depth",
+      "validate-at-trust-boundaries",
+      "never-trust-client-input",
+      "postgres",
+      "owasp-a04",
+      "owasp-a01",
+      "owasp-api6",
+      "wstg-busl-09",
+      "cwe-362",
+      "cwe-367",
+      "cwe-837"
+    ],
+    "stacks": [
+      "node-ts",
+      "express",
+      "fastify",
+      "nextjs",
+      "python",
+      "fastapi",
+      "starlette",
+      "postgres"
+    ],
+    "files": [
+      {
+        "path": "README.md",
+        "kind": "doc",
+        "description": "Threat (duplicate execution on retry + lost-update/double-spend races), why it matters, the layered secure approach (idempotency keys + optimistic locking + atomic guarded write & DB invariants), DO/DON'T, common mistakes, verification (concurrency/retry/abuse/crash tests), and OWASP/CWE references."
+      },
+      {
+        "path": "idempotency-concurrency.ts",
+        "kind": "code",
+        "language": "typescript",
+        "stacks": [
+          "node-ts",
+          "express",
+          "fastify",
+          "nextjs"
+        ],
+        "description": "Atomic idempotency via UNIQUE-constraint INSERT ... ON CONFLICT (principal-scoped, request-fingerprint-bound, in-flight lease recovery, fail-closed 409/422 replay), optimistic compare-and-swap update with bounded retries, an atomic guarded balance debit, and Express/Connect middleware plus a framework-agnostic core for Fastify/Next.js. Parameterized SQL only; table identifiers allow-listed."
+      },
+      {
+        "path": "idempotency-concurrency.py",
+        "kind": "code",
+        "language": "python",
+        "stacks": [
+          "python",
+          "fastapi",
+          "starlette",
+          "postgres"
+        ],
+        "description": "Same three-layer pattern for async Python/asyncpg: atomic idempotency claim with principal scoping + fingerprint binding + lease recovery, optimistic versioned compare-and-swap, atomic guarded debit, exposed as a FastAPI Idempotency-Key dependency and a run_idempotent helper that maps outcomes to JSONResponse. Parameterized SQL only; identifiers allow-listed."
+      },
+      {
+        "path": "meta.json",
+        "kind": "meta",
+        "description": "Machine-readable metadata for this pattern."
+      }
+    ],
+    "owasp": [
+      "A04:2021 Insecure Design",
+      "A01:2021 Broken Access Control",
+      "API6:2023 Unrestricted Access to Sensitive Business Flows",
+      "WSTG-BUSL-09 Test Defenses Against Application Misuse / Race Conditions",
+      "CWE-362 Race Condition",
+      "CWE-367 TOCTOU",
+      "CWE-837 Multiple Uses of the Same One-Time Resource"
+    ],
+    "principles": [
+      "defense-in-depth",
+      "secure-by-default",
+      "least-privilege",
+      "fail-closed",
+      "validate-at-trust-boundaries",
+      "never-trust-client-input",
+      "deny-by-default"
+    ],
+    "disclaimer": "Raises the bar against the cheap, automated, high-value attacks (duplicate retries and parallel double-spend) by enforcing at-most-once side effects and serializable writes; it does not make any system unhackable. Pair with authentication, per-mutation authorization, server-side amount validation, a double-entry ledger for money, downstream PSP idempotency keys, and monitoring/alerting on 409/422 spikes and CHECK-constraint violations.",
+    "path": "patterns/idempotency-concurrency"
+  },
+  {
+    "name": "Encryption & Data Protection",
+    "slug": "encryption-data-protection",
+    "category": "cryptography-and-data-protection",
+    "threat": "Sensitive data exposed in transit or at rest: cleartext transport (HTTP, TLS 1.0/1.1, disabled certificate verification) lets a man-in-the-middle read or tamper with data, and plaintext or weakly-encrypted data at rest means a database/backup/bucket breach hands the attacker readable PII, tokens, and secrets. Compounded by key-management failures (keys stored next to ciphertext, no rotation) and using the wrong primitive (encrypting passwords instead of hashing, or hashing data that must be read back). Maps to OWASP Top 10 A02:2021 Cryptographic Failures (STRIDE: Information disclosure and Tampering).",
+    "tags": [
+      "encryption",
+      "data-protection",
+      "tls",
+      "tls-1.3",
+      "hsts",
+      "encryption-at-rest",
+      "encryption-in-transit",
+      "aead",
+      "aes-256-gcm",
+      "chacha20-poly1305",
+      "envelope-encryption",
+      "data-encryption-key",
+      "key-encryption-key",
+      "kms",
+      "hsm",
+      "key-management",
+      "key-rotation",
+      "field-level-encryption",
+      "pii",
+      "blind-index",
+      "tokenization",
+      "hashing-vs-encryption",
+      "constant-time",
+      "authenticated-encryption",
+      "nonce",
+      "aad",
+      "fail-closed",
+      "least-privilege",
+      "defense-in-depth",
+      "secure-by-default",
+      "owasp-a02"
+    ],
+    "stacks": [
+      "node-ts",
+      "express",
+      "fastify",
+      "nextjs",
+      "python",
+      "fastapi"
+    ],
+    "files": [
+      {
+        "path": "README.md",
+        "kind": "doc",
+        "description": "Threat, why it matters, the secure approach, DO/DON'T, common mistakes, verification, and OWASP references."
+      },
+      {
+        "path": "encryption-data-protection.ts",
+        "kind": "code",
+        "stack": "node-ts",
+        "language": "typescript",
+        "description": "Hardened TLS context + HSTS, AES-256-GCM envelope encryption (per-record DEKs wrapped by a KMS-shaped KEK provider), field-level PII encryption with a keyed blind index, a tokenization vault, integrity hashing + constant-time compare, and cheap KEK rotation via DEK re-wrap. Usable from Express/Fastify/Next.js.",
+        "dependencies": [
+          "node:crypto",
+          "node:https",
+          "node:tls"
+        ]
+      },
+      {
+        "path": "encryption-data-protection.py",
+        "kind": "code",
+        "stack": "fastapi",
+        "language": "python",
+        "description": "Same controls via the `cryptography` AEAD primitives (AES-256-GCM) and stdlib `ssl`: hardened server/client SSL contexts, HSTS middleware, envelope encryption with a KMS-shaped KEK provider, field-level PII + blind index, tokenization vault, integrity hashing + constant-time compare, KEK rotation, and an example FastAPI router.",
+        "dependencies": [
+          "cryptography",
+          "fastapi",
+          "pydantic"
+        ]
+      }
+    ],
+    "path": "patterns/encryption-data-protection"
+  },
+  {
+    "name": "Allow-list input validation at trust boundaries",
+    "slug": "input-validation",
+    "category": "input-handling",
+    "threat": "Untrusted input (request bodies, query strings, route params, headers, cookies, file metadata, webhook payloads, JWT claims) is consumed without being validated, normalized, and constrained at the boundary. This is the root enabler behind OWASP A03:2021 Injection, A04:2021 Insecure Design, and A08:2021 Software & Data Integrity Failures, and it feeds mass-assignment, type-confusion, prototype pollution, resource-exhaustion (DoS), and business-logic abuse. Denylist filtering and ad-hoc per-field checks leave gaps that attackers find.",
+    "tags": [
+      "input-validation",
+      "zod",
+      "pydantic",
+      "allowlist",
+      "type-coercion",
+      "size-limits",
+      "schema-validation",
+      "trust-boundary",
+      "fail-closed",
+      "deny-by-default",
+      "mass-assignment",
+      "dos-prevention",
+      "owasp-a03",
+      "owasp-a04",
+      "owasp-asvs-v5"
+    ],
+    "stacks": [
+      "node-ts",
+      "express",
+      "fastify",
+      "nextjs",
+      "python",
+      "fastapi"
+    ],
+    "files": [
+      "README.md",
+      "meta.json",
+      "input-validation.ts",
+      "input-validation.py"
+    ],
+    "owasp": [
+      "A03:2021-Injection",
+      "A04:2021-Insecure Design",
+      "A08:2021-Software and Data Integrity Failures",
+      "ASVS V5 Validation, Sanitization and Encoding",
+      "OWASP Input Validation Cheat Sheet",
+      "OWASP Mass Assignment Cheat Sheet",
+      "OWASP REST Security Cheat Sheet"
+    ],
+    "principles": [
+      "defense-in-depth",
+      "secure-by-default",
+      "least-privilege",
+      "fail-closed",
+      "validate-at-trust-boundaries",
+      "never-trust-client-input",
+      "deny-by-default"
+    ],
+    "path": "patterns/input-validation"
+  },
+  {
+    "name": "Injection Prevention (SQL / NoSQL)",
+    "slug": "injection-prevention",
+    "category": "input-validation-and-data-access",
+    "threat": "Untrusted input interpreted as query structure or code instead of data, enabling SQL/NoSQL injection: authentication bypass, mass data exfiltration, data tampering/destruction, and privilege escalation. Maps to OWASP Top 10 A03:2021 - Injection.",
+    "tags": [
+      "injection",
+      "sql-injection",
+      "nosql-injection",
+      "parameterized-queries",
+      "prepared-statements",
+      "orm",
+      "input-validation",
+      "input-typing",
+      "allow-list",
+      "least-privilege",
+      "owasp-a03",
+      "defense-in-depth"
+    ],
+    "stacks": [
+      "node-ts",
+      "express",
+      "fastify",
+      "nextjs",
+      "postgres",
+      "pg",
+      "prisma",
+      "mongodb",
+      "python",
+      "fastapi",
+      "psycopg",
+      "sqlalchemy",
+      "pymongo"
+    ],
+    "files": [
+      {
+        "path": "README.md",
+        "type": "doc",
+        "description": "The threat, why it matters, the secure approach, DO/DON'T, common mistakes, verification, and OWASP references."
+      },
+      {
+        "path": "injection-prevention.ts",
+        "type": "code",
+        "language": "typescript",
+        "stack": "node-ts",
+        "description": "Parameterized SQL (node-postgres), safe Prisma use, allow-listed identifiers, Zod input typing, hardened MongoDB. Usable in Express/Fastify/Next.js."
+      },
+      {
+        "path": "injection-prevention.py",
+        "type": "code",
+        "language": "python",
+        "stack": "fastapi",
+        "description": "Parameterized SQL (psycopg v3 and SQLAlchemy text() bind params), allow-listed identifiers, Pydantic input typing, hardened PyMongo."
+      }
+    ],
+    "path": "patterns/injection-prevention"
+  },
+  {
+    "name": "Secure File Uploads",
+    "slug": "file-upload-security",
+    "category": "input-validation-and-data-access",
+    "threat": "Attacker-controlled file bytes, filename, and Content-Type uploaded and later served, enabling remote code execution via executable uploads, stored XSS (SVG/HTML/polyglots), path traversal and file overwrite, decompression/image-bomb DoS, malware hosting, and IDOR on download. Maps to OWASP Top 10 A04:2021 Insecure Design and A05:2021 Security Misconfiguration, with paths into A03 Injection (stored XSS), A01 Broken Access Control (IDOR), and A08 Software and Data Integrity Failures.",
+    "tags": [
+      "file-upload",
+      "content-type-validation",
+      "magic-bytes",
+      "allow-list",
+      "size-limits",
+      "object-storage",
+      "outside-webroot",
+      "randomized-filenames",
+      "antivirus-scan",
+      "clamav",
+      "signed-urls",
+      "presigned-urls",
+      "never-execute",
+      "stored-xss",
+      "svg",
+      "path-traversal",
+      "idor",
+      "dos",
+      "decompression-bomb",
+      "fail-closed",
+      "deny-by-default",
+      "defense-in-depth",
+      "least-privilege",
+      "owasp-a04",
+      "owasp-a05",
+      "owasp-a01",
+      "owasp-a03",
+      "owasp-a08"
+    ],
+    "stacks": [
+      "node-ts",
+      "express",
+      "fastify",
+      "nextjs",
+      "multer",
+      "busboy",
+      "file-type",
+      "aws-sdk-s3",
+      "clamav",
+      "python",
+      "fastapi",
+      "starlette",
+      "python-magic",
+      "boto3",
+      "pydantic"
+    ],
+    "files": [
+      {
+        "path": "README.md",
+        "type": "doc",
+        "description": "The threat, why it matters, the secure approach, DO/DON'T, common mistakes, verification, and OWASP references."
+      },
+      {
+        "path": "file-upload-security.ts",
+        "type": "code",
+        "language": "typescript",
+        "stack": "node-ts",
+        "description": "Content-based type detection vs allow-list (magic bytes), streaming size/count limits, random UUID storage keys, storage outside the web root and to S3, ClamAV scan gating, authorized short-lived signed-URL downloads, hardened headers. Usable in Express/Fastify/Next.js."
+      },
+      {
+        "path": "file-upload-security.py",
+        "type": "code",
+        "language": "python",
+        "stack": "fastapi",
+        "description": "Streaming size cap, magic-byte content detection vs allow-list with extension/MIME cross-check, random UUID storage keys, storage outside the web root and to S3 (boto3), ClamAV scan gating, authorized signed-URL downloads, hardened headers."
+      }
+    ],
+    "path": "patterns/file-upload-security"
+  },
+  {
+    "name": "SSRF Prevention",
+    "slug": "ssrf-prevention",
+    "category": "input-validation-and-outbound-requests",
+    "threat": "Server-Side Request Forgery (SSRF): an attacker influences a server-side outbound fetch and steers it at destinations the server can reach but the attacker cannot - cloud metadata (169.254.169.254 / IMDS, enabling IAM credential theft), loopback/private/link-local internal services, internal port scanning, and dangerous schemes (file://, gopher://). Maps to OWASP Top 10 A10:2021 - Server-Side Request Forgery and CWE-918.",
+    "tags": [
+      "ssrf",
+      "server-side-request-forgery",
+      "url-allowlist",
+      "scheme-allowlist",
+      "private-ip-blocking",
+      "link-local",
+      "metadata-endpoint",
+      "imds",
+      "169.254.169.254",
+      "dns-rebinding",
+      "redirect-revalidation",
+      "ip-pinning",
+      "egress-controls",
+      "deny-by-default",
+      "fail-closed",
+      "defense-in-depth",
+      "owasp-a10",
+      "owasp-api7",
+      "cwe-918"
+    ],
+    "stacks": [
+      "node-ts",
+      "express",
+      "fastify",
+      "nextjs",
+      "undici",
+      "python",
+      "fastapi",
+      "httpx"
+    ],
+    "files": [
+      {
+        "path": "README.md",
+        "type": "doc",
+        "description": "The threat, why it matters, the layered secure approach, DO/DON'T, common mistakes, verification, and OWASP references."
+      },
+      {
+        "path": "ssrf-prevention.ts",
+        "type": "code",
+        "language": "typescript",
+        "stack": "node-ts",
+        "description": "TypeScript/Node guarded fetch: URL parse + scheme/host allowlist, DNS resolution with full private/loopback/link-local/metadata IP classification (IPv4 + IPv6, mapped-address unwrap), IP pinning via a custom undici connector to defeat DNS rebinding, manual redirect re-validation, timeouts and response-size cap. Usable in Express/Fastify/Next.js."
+      },
+      {
+        "path": "ssrf-prevention.py",
+        "type": "code",
+        "language": "python",
+        "stack": "fastapi",
+        "description": "Python/FastAPI guarded fetch: URL parse + scheme/host allowlist, DNS resolution and IP classification via the stdlib ipaddress module, IP pinning through a pinned httpx transport to defeat DNS rebinding, manual redirect re-validation, timeouts and response-size cap."
+      },
+      {
+        "path": "meta.json",
+        "type": "meta",
+        "description": "Machine-readable metadata for this pattern."
+      }
+    ],
+    "path": "patterns/ssrf-prevention"
+  },
+  {
+    "name": "Logging, Audit & Monitoring — Without Leaking Secrets",
+    "slug": "logging-audit-monitoring",
+    "category": "Logging, Monitoring & Detection",
+    "threat": "Logs are a double-edged control: too little and a breach goes undetected for months (OWASP A09:2021 Security Logging & Monitoring Failures); too careless and the log itself becomes the breach — passwords, tokens, session ids, card numbers (PAN), and PII written in plaintext to a store that is broadly readable, shipped to third-party aggregators, and retained for years. This pattern hardens against secrets/PII leaking into logs, log injection / forging via unsanitised newlines and control characters (CRLF), silent tampering with or deletion of the security audit trail, missing or attacker-controlled correlation ids that defeat tracing and enable header injection, log-level mistakes that bury security events or amplify noise, and the failure to actually alert a human when anomalies (e.g. credential-stuffing failure spikes) occur. It provides structured redacted logging, a tamper-evident hash-chained (optionally HMAC-signed) audit trail of security events, validated correlation ids, and sliding-window anomaly alerting — detective and forensic controls that let you respond to what you would otherwise never have recorded.",
+    "tags": [
+      "logging",
+      "audit-trail",
+      "monitoring",
+      "detection",
+      "structured-logging",
+      "json-logs",
+      "redaction",
+      "pii-redaction",
+      "secret-redaction",
+      "log-injection",
+      "log-forging",
+      "crlf-injection",
+      "correlation-id",
+      "trace-id",
+      "tamper-evident",
+      "hash-chain",
+      "hmac",
+      "append-only",
+      "worm",
+      "integrity-verification",
+      "anomaly-detection",
+      "alerting",
+      "siem",
+      "fail-closed",
+      "least-privilege",
+      "deny-by-default",
+      "constant-time-compare",
+      "owasp-a09",
+      "owasp-logging-cheat-sheet"
+    ],
+    "stacks": [
+      "node-ts",
+      "express",
+      "fastify",
+      "nextjs",
+      "python",
+      "fastapi"
+    ],
+    "files": [
+      {
+        "path": "README.md",
+        "type": "doc",
+        "description": "Threat, why it matters, the secure approach (deny-by-default redaction of secrets/PII, log-injection defanging, validated correlation ids, a tamper-evident hash-chained + HMAC audit trail shipped to append-only/WORM storage, anomaly alerting a human watches), DO/DON'T, common mistakes, negative tests, and OWASP references."
+      },
+      {
+        "path": "logging-audit-monitoring.ts",
+        "type": "code",
+        "language": "typescript",
+        "stacks": [
+          "node-ts",
+          "express",
+          "fastify",
+          "nextjs"
+        ],
+        "description": "Framework-agnostic TypeScript implementation using only node:crypto: a structured JSON logger that redacts secrets/PII by default (deny-by-default sensitive-key blocklist + value-pattern scrubbing + PII masking, recursive with cycle/depth/size limits) and strips control characters to stop log forging; a correlation-id middleware that validates or mints a per-request id (never trusts a client X-Request-Id blindly); a tamper-evident, optionally HMAC-signed, serialised hash-chained audit trail of curated security events with a constant-time verify(); and a sliding-window anomaly detector that fires an alert callback on failure spikes. Pluggable append-only store interface marked for replacement.",
+        "dependencies": [],
+        "secrets": "AUDIT_HMAC_KEY (optional) loaded from environment or a secrets manager / KMS — never hardcoded; the key is never logged or echoed."
+      },
+      {
+        "path": "logging-audit-monitoring.py",
+        "type": "code",
+        "language": "python",
+        "stacks": [
+          "python",
+          "fastapi"
+        ],
+        "description": "Python / FastAPI (ASGI) implementation using only the standard library (hashlib, hmac, secrets, logging, re, json): a JsonRedactingFormatter that redacts secrets/PII by default and strips control characters; a CorrelationIdMiddleware that validates or mints a per-request id and echoes it on X-Request-Id; a tamper-evident, optionally HMAC-signed, lock-serialised hash-chained AuditTrail over a curated security-event vocabulary (deny-by-default actions/outcomes) with a constant-time verify(); and a thread-safe sliding-window AnomalyDetector. Pluggable append-only AuditStore protocol marked for replacement.",
+        "dependencies": [
+          "fastapi"
+        ],
+        "secrets": "AUDIT_HMAC_KEY (optional) loaded from environment or a secrets manager / KMS — never hardcoded; the key is never logged or echoed."
+      }
+    ],
+    "path": "patterns/logging-audit-monitoring"
+  },
+  {
+    "name": "Payments & PCI for E-commerce (never touch raw card data)",
+    "slug": "payments-pci-ecom",
+    "category": "payments",
+    "threat": "Price/total tampering (client-supplied amount), cardholder-data exposure & Magecart/formjacking, fulfillment without payment (forged success redirect), webhook forgery & replay, double-charge/double-fulfill on retry, refund/order abuse via Broken Object-Level Authorization, and currency/rounding/negative-quantity tricks in checkout flows. Maps to OWASP A04:2021 (Insecure Design), A01:2021 (Broken Access Control), A02:2021 (Cryptographic Failures), A08:2021 (Software & Data Integrity Failures), and API1:2023 (BOLA); PCI DSS v4.0 Req 3/4/6.4.3/11.6.1.",
+    "tags": [
+      "payments",
+      "pci-dss",
+      "saq-a",
+      "stripe",
+      "stripe-elements",
+      "stripe-checkout",
+      "payment-element",
+      "tokenization",
+      "server-side-pricing",
+      "price-tampering",
+      "webhook-fulfillment",
+      "webhook-signature",
+      "idempotency",
+      "idempotency-key",
+      "refund-authorization",
+      "object-level-authorization",
+      "bola",
+      "no-card-data",
+      "magecart",
+      "csp",
+      "defense-in-depth",
+      "fail-closed",
+      "least-privilege",
+      "deny-by-default",
+      "never-trust-client-input",
+      "owasp-a04",
+      "owasp-a01",
+      "owasp-a02",
+      "owasp-a08",
+      "owasp-api1-2023"
+    ],
+    "stacks": [
+      "node-ts",
+      "express",
+      "fastify",
+      "nextjs",
+      "python",
+      "fastapi"
+    ],
+    "files": [
+      "README.md",
+      "meta.json",
+      "payments-pci-ecom.ts",
+      "payments-pci-ecom.py"
+    ],
+    "owasp": [
+      "A04:2021 Insecure Design",
+      "A01:2021 Broken Access Control",
+      "A02:2021 Cryptographic Failures",
+      "A08:2021 Software and Data Integrity Failures",
+      "API1:2023 Broken Object Level Authorization"
+    ],
+    "references": [
+      "https://owasp.org/Top10/A04_2021-Insecure_Design/",
+      "https://owasp.org/Top10/A01_2021-Broken_Access_Control/",
+      "https://owasp.org/Top10/A02_2021-Cryptographic_Failures/",
+      "https://owasp.org/Top10/A08_2021-Software_and_Data_Integrity_Failures/",
+      "https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/",
+      "https://www.pcisecuritystandards.org/",
+      "https://www.pcisecuritystandards.org/document_library/",
+      "https://docs.stripe.com/payments/payment-element",
+      "https://docs.stripe.com/payments/checkout",
+      "https://docs.stripe.com/api/idempotent_requests",
+      "https://docs.stripe.com/webhooks/signatures",
+      "https://docs.stripe.com/checkout/fulfillment",
+      "https://docs.stripe.com/security/guide"
+    ],
+    "related": [
+      "webhook-signing-replay",
+      "idempotency-concurrency",
+      "input-validation",
+      "authz-rbac-abac",
+      "secrets-management"
+    ],
+    "disclaimer": "Hardened best-practice reference, not a guarantee. No payment integration is unhackable. Pair with PCI/SAQ guidance from your acquirer, threat modeling, independent review, pentesting, dependency scanning, and monitoring.",
+    "path": "patterns/payments-pci-ecom"
+  },
+  {
+    "name": "Secrets Management",
+    "slug": "secrets-management",
+    "category": "Secrets & Configuration Management",
+    "threat": "Secrets (DB passwords, API keys, signing/encryption keys, OAuth client secrets, service tokens) are the keys to the kingdom, and they leak predictably: hardcoded in source and committed to git history (forever, CWE-798/CWE-321), baked into client bundles or container image layers, printed to logs/traces/crash reports, left undefined at boot so the app silently runs half-configured on insecure defaults, over-scoped into never-expiring 'god' keys, and shared across dev/staging/prod so a low-trust mistake reaches high-trust data. One leaked long-lived, broadly-scoped credential can mean full data and account compromise. Maps to OWASP A05:2021 Security Misconfiguration, A07:2021 Identification & Authentication Failures, A02:2021 Cryptographic Failures, and A04:2021 Insecure Design.",
+    "tags": [
+      "secrets-management",
+      "secret-manager",
+      "kms",
+      "envelope-encryption",
+      "config-validation",
+      "boot-validation",
+      "fail-closed",
+      "no-hardcoded-secrets",
+      "no-committed-secrets",
+      "secret-scanning",
+      "gitleaks",
+      "rotation",
+      "key-rotation",
+      "short-lived-credentials",
+      "dynamic-secrets",
+      "least-privilege",
+      "scoping",
+      "environment-separation",
+      "redaction",
+      "constant-time-compare",
+      "12-factor-config",
+      "aws-secrets-manager",
+      "gcp-secret-manager",
+      "azure-key-vault",
+      "hashicorp-vault",
+      "defense-in-depth",
+      "secure-by-default",
+      "deny-by-default",
+      "validate-at-trust-boundaries",
+      "owasp-a05",
+      "owasp-a07",
+      "owasp-a02",
+      "owasp-a04",
+      "owasp-asvs",
+      "cwe-798",
+      "cwe-321",
+      "cwe-256"
+    ],
+    "stacks": [
+      "node-ts",
+      "express",
+      "fastify",
+      "nextjs",
+      "python",
+      "fastapi"
+    ],
+    "files": [
+      {
+        "path": "README.md",
+        "kind": "doc",
+        "description": "Threat, why it matters (scope x lifetime determine blast radius), the secure approach (validate at boot/fail closed, never hardcode or commit, secret manager/KMS, rotation, least-privilege scoping, environment separation, safe in-memory handling), DO/DON'T, common mistakes, verification, and OWASP/CWE references."
+      },
+      {
+        "path": "secrets-management.ts",
+        "kind": "code",
+        "language": "typescript",
+        "stacks": [
+          "node-ts",
+          "express",
+          "fastify",
+          "nextjs"
+        ],
+        "description": "Boot-time config loader/validator using zod that fails closed (refuses to start on missing/malformed/placeholder values, rejects insecure defaults in production), a pluggable SecretProvider interface with env and AWS Secrets Manager reference implementations, short-TTL caching so rotation propagates without redeploys, plus redaction and constant-time-compare helpers. Framework-agnostic core usable in Express/Fastify/Next.js.",
+        "dependencies": [
+          "zod",
+          "@aws-sdk/client-secrets-manager (optional, for the AWS provider)"
+        ],
+        "secrets": "All secrets loaded from the environment or a secret manager at runtime — none hardcoded. Validation never prints secret values."
+      },
+      {
+        "path": "secrets-management.py",
+        "kind": "code",
+        "language": "python",
+        "stacks": [
+          "python",
+          "fastapi"
+        ],
+        "description": "Boot-time validation using pydantic-settings (fail closed; rejects placeholders and insecure defaults in production), a SecretProvider protocol with env and AWS Secrets Manager reference implementations, rotation-aware cached fetches with a short TTL, redaction and constant-time-compare (hmac.compare_digest) helpers, and a FastAPI lifespan + dependency wiring example.",
+        "dependencies": [
+          "pydantic-settings",
+          "fastapi",
+          "boto3 (optional, for the AWS provider)"
+        ],
+        "secrets": "All secrets loaded from the environment or a secret manager at runtime — none hardcoded. Validation never prints secret values."
+      },
+      {
+        "path": "meta.json",
+        "kind": "meta",
+        "description": "Machine-readable metadata for this pattern."
+      }
+    ],
+    "owasp": [
+      "A05:2021 Security Misconfiguration",
+      "A07:2021 Identification and Authentication Failures",
+      "A02:2021 Cryptographic Failures",
+      "A04:2021 Insecure Design",
+      "ASVS V6 Stored Cryptography, V14.1/V14.2 (build, dependency & config)",
+      "Cheat Sheets: Secrets Management, Key Management"
+    ],
+    "cwe": [
+      "CWE-798 Use of Hard-coded Credentials",
+      "CWE-321 Use of Hard-coded Cryptographic Key",
+      "CWE-256 Plaintext Storage of a Password",
+      "CWE-532 Insertion of Sensitive Information into Log File"
+    ],
+    "principles": [
+      "defense-in-depth",
+      "secure-by-default",
+      "least-privilege",
+      "fail-closed",
+      "validate-at-trust-boundaries",
+      "never-trust-client-input",
+      "deny-by-default"
+    ],
+    "disclaimer": "Raises the bar by removing whole classes of credential-leak mistakes and shrinking blast radius (scope x lifetime); it does not make any system unhackable. Pair with secret scanning in CI and pre-commit, IAM/least-privilege policies, automated rotation, environment separation, network segmentation, and monitoring/alerting on secret access and rotation events.",
+    "path": "patterns/secrets-management"
+  },
+  {
+    "name": "CORS done safely",
+    "slug": "cors",
+    "category": "secure-http-headers",
+    "threat": "CORS misconfiguration (OWASP A05:2021 Security Misconfiguration): reflecting an arbitrary Origin, pairing Access-Control-Allow-Origin: * with credentials, and loose origin matching let attacker-controlled web pages read authenticated cross-origin responses in a victim's browser, leaking data (information disclosure) and weakening access-control posture (OWASP A01:2021).",
+    "tags": [
+      "cors",
+      "origin-allowlist",
+      "preflight",
+      "credentials",
+      "same-origin-policy",
+      "security-misconfiguration",
+      "deny-by-default",
+      "least-privilege",
+      "fail-closed",
+      "owasp-a05",
+      "owasp-a01",
+      "owasp-api-security",
+      "http-headers",
+      "browser-security"
+    ],
+    "stacks": [
+      "node-ts",
+      "express",
+      "fastify",
+      "next",
+      "python",
+      "fastapi"
+    ],
+    "files": [
+      {
+        "path": "README.md",
+        "description": "Threat, why it matters, the secure approach, DO/DON'T, common mistakes, verification, and OWASP references."
+      },
+      {
+        "path": "cors.ts",
+        "description": "TypeScript/Node: framework-agnostic exact-match origin allowlist core plus Express, Fastify, and Next.js adapters; env-driven, fail-closed, never reflects arbitrary origins, never pairs '*' with credentials."
+      },
+      {
+        "path": "cors.py",
+        "description": "Python/FastAPI: hardened exact-match CORS middleware driven from environment config; deny-by-default, correct preflight handling, Vary: Origin, no wildcard-with-credentials."
+      },
+      {
+        "path": "meta.json",
+        "description": "Machine-readable metadata for this pattern."
+      }
+    ],
+    "path": "patterns/cors"
+  },
+  {
+    "name": "Secure Headers & Strict Content-Security-Policy",
+    "slug": "secure-headers-csp",
+    "category": "web-http-hardening",
+    "threat": "Cross-site scripting (XSS), clickjacking, MIME sniffing, protocol downgrade / SSL stripping, referrer leakage, and over-broad browser-feature access caused by missing or weak HTTP security headers (OWASP Top 10 2021 A05: Security Misconfiguration, mitigating A03 Injection and A02 Cryptographic Failures).",
+    "tags": [
+      "csp",
+      "content-security-policy",
+      "hsts",
+      "x-content-type-options",
+      "referrer-policy",
+      "permissions-policy",
+      "frame-ancestors",
+      "clickjacking",
+      "xss",
+      "helmet",
+      "security-headers",
+      "defense-in-depth",
+      "deny-by-default",
+      "nonce",
+      "owasp-a05"
+    ],
+    "stacks": [
+      "node-ts",
+      "express",
+      "fastify",
+      "nextjs",
+      "python",
+      "fastapi",
+      "starlette"
+    ],
+    "files": [
+      "README.md",
+      "meta.json",
+      "secure-headers-csp.ts",
+      "secure-headers-csp.py"
+    ],
+    "path": "patterns/secure-headers-csp"
+  },
+  {
+    "name": "Cross-Site Scripting (XSS) Prevention",
+    "slug": "xss-prevention",
+    "category": "web-security",
+    "threat": "Cross-Site Scripting (XSS): untrusted input is reflected, stored, or assembled into a page such that the browser executes attacker-controlled script in your origin, with your user's session. Enables session/token theft, account takeover, keylogging, request forgery as the user, DOM defacement, and credential phishing. Maps to OWASP Top 10 2021 A03:2021 - Injection.",
+    "tags": [
+      "xss",
+      "cross-site-scripting",
+      "reflected-xss",
+      "stored-xss",
+      "dom-xss",
+      "output-encoding",
+      "contextual-encoding",
+      "auto-escaping",
+      "dompurify",
+      "html-sanitization",
+      "dangerouslysetinnerhtml",
+      "trusted-types",
+      "csp",
+      "owasp-a03",
+      "defense-in-depth",
+      "deny-by-default"
+    ],
+    "stacks": [
+      "node-ts",
+      "express",
+      "fastify",
+      "nextjs",
+      "react",
+      "python",
+      "fastapi",
+      "jinja2",
+      "starlette"
+    ],
+    "files": [
+      {
+        "path": "README.md",
+        "type": "doc",
+        "description": "The threat, why it matters, the secure approach, DO/DON'T, common mistakes, verification, and OWASP references."
+      },
+      {
+        "path": "meta.json",
+        "type": "meta",
+        "description": "Machine-readable metadata for this pattern."
+      },
+      {
+        "path": "xss-prevention.ts",
+        "type": "code",
+        "language": "typescript",
+        "stack": "node-ts",
+        "description": "Contextual output encoding (HTML/attr/JS/URL), server-side HTML sanitization with DOMPurify + jsdom, a hardened React renderer that avoids dangerouslySetInnerHTML, and a per-response CSP nonce as a backstop. Usable in Express/Fastify/Next.js."
+      },
+      {
+        "path": "xss-prevention.py",
+        "type": "code",
+        "language": "python",
+        "stack": "fastapi",
+        "description": "Contextual output encoding (markupsafe), autoescaped Jinja2 templates, server-side HTML sanitization with nh3 (Rust/ammonia) on a strict allow-list, and a CSP backstop header. FastAPI/Starlette."
+      }
+    ],
+    "owaspRefs": [
+      "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html",
+      "https://cheatsheetseries.owasp.org/cheatsheets/DOM_based_XSS_Prevention_Cheat_Sheet.html",
+      "https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html",
+      "https://owasp.org/www-community/attacks/xss/",
+      "https://owasp.org/Top10/A03_2021-Injection/",
+      "ASVS-5.3.3"
+    ],
+    "philosophy": [
+      "defense-in-depth",
+      "secure-by-default",
+      "least-privilege",
+      "fail-closed",
+      "validate-at-trust-boundaries",
+      "never-trust-client-input",
+      "deny-by-default"
+    ],
+    "path": "patterns/xss-prevention"
+  },
+  {
+    "name": "CSRF Protection (Cookie-Based Auth)",
+    "slug": "csrf-protection",
+    "category": "web-security",
+    "threat": "Cross-Site Request Forgery (CSRF): a malicious site causes an authenticated user's browser to send a state-changing request to your application using the user's automatically-attached session cookie, executing actions without the user's intent.",
+    "tags": [
+      "csrf",
+      "xsrf",
+      "cookies",
+      "samesite",
+      "synchronizer-token",
+      "double-submit-cookie",
+      "origin-verification",
+      "referer-check",
+      "session-security",
+      "defense-in-depth",
+      "owasp",
+      "constant-time-comparison"
+    ],
+    "stacks": [
+      "node-ts",
+      "express",
+      "fastify",
+      "nextjs",
+      "python",
+      "fastapi"
+    ],
+    "files": [
+      "README.md",
+      "meta.json",
+      "csrf-protection.ts",
+      "csrf-protection.py"
+    ],
+    "owaspRefs": [
+      "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html",
+      "https://owasp.org/www-community/attacks/csrf",
+      "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html",
+      "ASVS-4.2.2"
+    ],
+    "philosophy": [
+      "defense-in-depth",
+      "secure-by-default",
+      "least-privilege",
+      "fail-closed",
+      "validate-at-trust-boundaries",
+      "never-trust-client-input",
+      "deny-by-default"
+    ],
+    "path": "patterns/csrf-protection"
+  }
+]

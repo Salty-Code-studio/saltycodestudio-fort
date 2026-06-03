@@ -1,0 +1,48 @@
+{
+  "name": "CORS done safely",
+  "slug": "cors",
+  "category": "secure-http-headers",
+  "threat": "CORS misconfiguration (OWASP A05:2021 Security Misconfiguration): reflecting an arbitrary Origin, pairing Access-Control-Allow-Origin: * with credentials, and loose origin matching let attacker-controlled web pages read authenticated cross-origin responses in a victim's browser, leaking data (information disclosure) and weakening access-control posture (OWASP A01:2021).",
+  "tags": [
+    "cors",
+    "origin-allowlist",
+    "preflight",
+    "credentials",
+    "same-origin-policy",
+    "security-misconfiguration",
+    "deny-by-default",
+    "least-privilege",
+    "fail-closed",
+    "owasp-a05",
+    "owasp-a01",
+    "owasp-api-security",
+    "http-headers",
+    "browser-security"
+  ],
+  "stacks": [
+    "node-ts",
+    "express",
+    "fastify",
+    "next",
+    "python",
+    "fastapi"
+  ],
+  "files": [
+    {
+      "path": "README.md",
+      "description": "Threat, why it matters, the secure approach, DO/DON'T, common mistakes, verification, and OWASP references."
+    },
+    {
+      "path": "cors.ts",
+      "description": "TypeScript/Node: framework-agnostic exact-match origin allowlist core plus Express, Fastify, and Next.js adapters; env-driven, fail-closed, never reflects arbitrary origins, never pairs '*' with credentials."
+    },
+    {
+      "path": "cors.py",
+      "description": "Python/FastAPI: hardened exact-match CORS middleware driven from environment config; deny-by-default, correct preflight handling, Vary: Origin, no wildcard-with-credentials."
+    },
+    {
+      "path": "meta.json",
+      "description": "Machine-readable metadata for this pattern."
+    }
+  ]
+}

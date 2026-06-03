@@ -1,0 +1,82 @@
+{
+  "name": "Payments & PCI for E-commerce (never touch raw card data)",
+  "slug": "payments-pci-ecom",
+  "category": "payments",
+  "threat": "Price/total tampering (client-supplied amount), cardholder-data exposure & Magecart/formjacking, fulfillment without payment (forged success redirect), webhook forgery & replay, double-charge/double-fulfill on retry, refund/order abuse via Broken Object-Level Authorization, and currency/rounding/negative-quantity tricks in checkout flows. Maps to OWASP A04:2021 (Insecure Design), A01:2021 (Broken Access Control), A02:2021 (Cryptographic Failures), A08:2021 (Software & Data Integrity Failures), and API1:2023 (BOLA); PCI DSS v4.0 Req 3/4/6.4.3/11.6.1.",
+  "tags": [
+    "payments",
+    "pci-dss",
+    "saq-a",
+    "stripe",
+    "stripe-elements",
+    "stripe-checkout",
+    "payment-element",
+    "tokenization",
+    "server-side-pricing",
+    "price-tampering",
+    "webhook-fulfillment",
+    "webhook-signature",
+    "idempotency",
+    "idempotency-key",
+    "refund-authorization",
+    "object-level-authorization",
+    "bola",
+    "no-card-data",
+    "magecart",
+    "csp",
+    "defense-in-depth",
+    "fail-closed",
+    "least-privilege",
+    "deny-by-default",
+    "never-trust-client-input",
+    "owasp-a04",
+    "owasp-a01",
+    "owasp-a02",
+    "owasp-a08",
+    "owasp-api1-2023"
+  ],
+  "stacks": [
+    "node-ts",
+    "express",
+    "fastify",
+    "nextjs",
+    "python",
+    "fastapi"
+  ],
+  "files": [
+    "README.md",
+    "meta.json",
+    "payments-pci-ecom.ts",
+    "payments-pci-ecom.py"
+  ],
+  "owasp": [
+    "A04:2021 Insecure Design",
+    "A01:2021 Broken Access Control",
+    "A02:2021 Cryptographic Failures",
+    "A08:2021 Software and Data Integrity Failures",
+    "API1:2023 Broken Object Level Authorization"
+  ],
+  "references": [
+    "https://owasp.org/Top10/A04_2021-Insecure_Design/",
+    "https://owasp.org/Top10/A01_2021-Broken_Access_Control/",
+    "https://owasp.org/Top10/A02_2021-Cryptographic_Failures/",
+    "https://owasp.org/Top10/A08_2021-Software_and_Data_Integrity_Failures/",
+    "https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/",
+    "https://www.pcisecuritystandards.org/",
+    "https://www.pcisecuritystandards.org/document_library/",
+    "https://docs.stripe.com/payments/payment-element",
+    "https://docs.stripe.com/payments/checkout",
+    "https://docs.stripe.com/api/idempotent_requests",
+    "https://docs.stripe.com/webhooks/signatures",
+    "https://docs.stripe.com/checkout/fulfillment",
+    "https://docs.stripe.com/security/guide"
+  ],
+  "related": [
+    "webhook-signing-replay",
+    "idempotency-concurrency",
+    "input-validation",
+    "authz-rbac-abac",
+    "secrets-management"
+  ],
+  "disclaimer": "Hardened best-practice reference, not a guarantee. No payment integration is unhackable. Pair with PCI/SAQ guidance from your acquirer, threat modeling, independent review, pentesting, dependency scanning, and monitoring."
+}

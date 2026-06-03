@@ -1,0 +1,45 @@
+{
+  "name": "API Object-Level Authorization: BOLA/IDOR, Mass Assignment, Excessive Data Exposure",
+  "slug": "api-bola-idor-mass-assignment",
+  "category": "API Security / Access Control",
+  "threat": "Object-level authorization failures are the most common API breach class. BOLA/IDOR (OWASP API1:2023) lets an authenticated caller read or mutate objects they don't own by editing an ID — authentication does not imply ownership. Mass assignment (BOPLA, API3:2023) lets clients write privileged fields (role, balance, ownerId) by binding the raw request body to internal objects. Excessive data exposure (also API3:2023) leaks secrets and other users' PII by serializing raw DB rows. Unbounded queries (API4:2023) enable full-table exfiltration and DoS. The fix is defense-in-depth: verify ownership at the object (scoped queries, fail-closed 404), allowlist writable fields on input, allowlist returned fields via output DTOs, and cap pagination.",
+  "tags": [
+    "api-security",
+    "bola",
+    "idor",
+    "object-level-authorization",
+    "mass-assignment",
+    "bopla",
+    "excessive-data-exposure",
+    "ownership-check",
+    "tenant-isolation",
+    "allowlist",
+    "input-validation",
+    "response-dto",
+    "pagination-cap",
+    "fail-closed",
+    "deny-by-default",
+    "least-privilege",
+    "defense-in-depth",
+    "never-trust-client-input",
+    "parameterized-queries",
+    "owasp-api1",
+    "owasp-api3",
+    "owasp-api4",
+    "owasp-a01"
+  ],
+  "stacks": [
+    "node-ts",
+    "express",
+    "fastify",
+    "nextjs",
+    "python",
+    "fastapi"
+  ],
+  "files": [
+    "README.md",
+    "meta.json",
+    "api-bola-idor-mass-assignment.ts",
+    "api-bola-idor-mass-assignment.py"
+  ]
+}

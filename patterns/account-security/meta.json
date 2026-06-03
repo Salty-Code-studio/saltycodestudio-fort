@@ -1,0 +1,78 @@
+{
+  "name": "Account Security — Protect the Account, Not Just the Login",
+  "slug": "account-security",
+  "category": "Account Protection",
+  "threat": "Authentication is only the front door; the account itself is the asset, and attackers go after it from every side. This pattern hardens the account lifecycle against credential stuffing and targeted brute force (per-account AND per-IP throttling with progressive, fail-closed lockout), weak or replayable MFA (RFC 6238 TOTP with a constant-time check, a single-use consumed-step replay guard, and hashed single-use recovery codes), session and device sprawl (opaque hashed sessions bound to a device, listable and individually or globally revocable on compromise), suspicious and impossible-travel logins (risk scoring that escalates to step-up or block), account enumeration on password reset (identical responses and matched timing whether or not the account exists, with single-use hashed short-lived tokens and full session revocation on reset), and account-takeover via email change (double opt-in confirmation of the new address, an undo window to the old address, and fail-closed uniqueness checks that close the request-to-confirm TOCTOU window) — the cluster of weaknesses under OWASP A07:2021 Identification & Authentication Failures and A04:2021 Insecure Design.",
+  "tags": [
+    "account-security",
+    "account-takeover",
+    "brute-force",
+    "credential-stuffing",
+    "login-throttling",
+    "account-lockout",
+    "progressive-backoff",
+    "rate-limiting",
+    "mfa",
+    "totp",
+    "rfc6238",
+    "recovery-codes",
+    "replay-protection",
+    "session-management",
+    "device-management",
+    "session-revocation",
+    "global-sign-out",
+    "risk-based-authentication",
+    "step-up-auth",
+    "impossible-travel",
+    "suspicious-login",
+    "password-reset",
+    "account-enumeration",
+    "timing-attack",
+    "constant-time",
+    "email-change",
+    "double-opt-in",
+    "undo-window",
+    "fail-closed",
+    "deny-by-default",
+    "least-privilege",
+    "secure-cookies",
+    "httponly",
+    "samesite",
+    "owasp-a07",
+    "owasp-a04",
+    "owasp-asvs"
+  ],
+  "stacks": [
+    "node-ts",
+    "express",
+    "fastify",
+    "nextjs",
+    "python",
+    "fastapi"
+  ],
+  "files": [
+    {
+      "path": "README.md",
+      "type": "doc",
+      "description": "Threat, why it matters, the secure approach (per-account + per-IP throttling with progressive fail-closed lockout, replay-resistant TOTP MFA + single-use hashed recovery codes, hashed device-bound revocable sessions, risk-based step-up/block, enumeration-free password reset with hashed single-use tokens, and double-opt-in email change with an undo window), DO/DON'T, common mistakes, negative tests, and OWASP references."
+    },
+    {
+      "path": "account-security.ts",
+      "type": "code",
+      "language": "typescript",
+      "stacks": ["node-ts", "express", "fastify", "nextjs"],
+      "description": "Framework-agnostic TypeScript implementation using ioredis + otpauth: per-account and per-IP login throttling with exponential-backoff lockout (fail-closed on store error), RFC 6238 TOTP verification with a constant-time consumed-step replay guard, single-use hashed recovery codes, opaque device-bound sessions stored hashed with single/global revocation, heuristic login-risk scoring (new device, new country, impossible travel, Tor/bad IP) that grades to allow/step-up/block, enumeration-free password reset (matched timing + hashed single-use short-lived tokens + full session revocation), and double-opt-in email change with fail-closed uniqueness checks and an undo window. Pluggable store interfaces; trusted-proxy IP resolution. Illustrative Express login handler at the bottom.",
+      "dependencies": ["ioredis", "otpauth"],
+      "secrets": "ACCOUNT_TOKEN_PEPPER (HMAC key for token hashing, base64 >= 32 bytes) and REDIS_URL loaded from environment or a secrets manager — never hardcoded; refuses to run a sensitive path without the pepper."
+    },
+    {
+      "path": "account-security.py",
+      "type": "code",
+      "language": "python",
+      "stacks": ["python", "fastapi"],
+      "description": "FastAPI implementation using redis.asyncio + pyotp, mirroring the TypeScript feature-for-feature: per-account and per-IP throttling with pipelined (TTL-safe) exponential-backoff lockout that fails closed, RFC 6238 TOTP with a constant-time consumed-step replay guard, single-use hashed recovery codes, hashed device-bound revocable sessions, heuristic login-risk scoring to allow/step-up/block, enumeration-free password reset (background mail dispatch + matched timing + hashed single-use tokens + session revocation), and double-opt-in email change with fail-closed uniqueness checks and an undo window. Pluggable store protocols; trusted-proxy IP resolution; illustrative FastAPI login router guarded behind an optional import.",
+      "dependencies": ["redis", "pyotp", "fastapi", "pydantic"],
+      "secrets": "ACCOUNT_TOKEN_PEPPER (HMAC key for token hashing, base64 >= 32 bytes) and REDIS_URL loaded from environment or a secrets manager — never hardcoded; refuses to run a sensitive path without the pepper."
+    }
+  ]
+}

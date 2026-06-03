@@ -1,0 +1,39 @@
+{
+  "name": "Passwordless Auth (Magic Link & Email OTP) + TOTP MFA",
+  "slug": "authn-passwordless-mfa",
+  "category": "authentication",
+  "threat": "Account takeover via phishing, credential stuffing, brute force, token replay, link/OTP interception, enumeration, and weak second factors. Passwordless flows that are naively built leak whether an account exists, accept reusable or never-expiring tokens, compare secrets with timing-variable equality, or let an attacker enroll their own MFA device on a victim's session.",
+  "tags": [
+    "authentication",
+    "passwordless",
+    "magic-link",
+    "email-otp",
+    "mfa",
+    "2fa",
+    "totp",
+    "rfc6238",
+    "rfc4226",
+    "signed-tokens",
+    "single-use-tokens",
+    "anti-replay",
+    "rate-limiting",
+    "constant-time-comparison",
+    "user-enumeration",
+    "owasp-asvs-v2",
+    "owasp-a07"
+  ],
+  "stacks": [
+    "node-ts",
+    "express",
+    "fastify",
+    "next",
+    "python",
+    "fastapi"
+  ],
+  "files": [
+    "README.md",
+    "meta.json",
+    "authn-passwordless-mfa.ts",
+    "authn-passwordless-mfa.py"
+  ]
+}

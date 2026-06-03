@@ -1,0 +1,61 @@
+{
+  "name": "Password Hashing & Storage",
+  "slug": "password-hashing",
+  "category": "authentication",
+  "threat": "Offline credential recovery and account compromise after a database breach: weak or absent password hashing (plaintext, MD5/SHA-1/SHA-256, unsalted, or fast hashes) lets an attacker who exfiltrates the user table crack passwords cheaply at scale, and reused/breached passwords enable credential stuffing. Maps to OWASP Top 10 A02:2021 Cryptographic Failures and A07:2021 Identification and Authentication Failures.",
+  "tags": [
+    "password",
+    "hashing",
+    "argon2",
+    "argon2id",
+    "bcrypt",
+    "salt",
+    "pepper",
+    "hmac",
+    "constant-time",
+    "timing-attack",
+    "user-enumeration",
+    "credential-stuffing",
+    "breached-password",
+    "haveibeenpwned",
+    "hibp",
+    "k-anonymity",
+    "rehash-on-login",
+    "nist-800-63b",
+    "owasp-a02",
+    "owasp-a07",
+    "defense-in-depth",
+    "fail-closed"
+  ],
+  "stacks": [
+    "node-ts",
+    "express",
+    "fastify",
+    "nextjs",
+    "python",
+    "fastapi"
+  ],
+  "files": [
+    {
+      "path": "README.md",
+      "kind": "doc",
+      "description": "Threat, why it matters, the secure approach, DO/DON'T, common mistakes, verification, and OWASP references."
+    },
+    {
+      "path": "password-hashing.ts",
+      "kind": "code",
+      "stack": "node-ts",
+      "language": "typescript",
+      "description": "Argon2id hashing with OWASP params, optional HMAC pepper, constant-time verify + dummy-verify anti-enumeration, rehash-on-login, and HIBP k-anonymity breach check. Usable from Express/Fastify/Next.js.",
+      "dependencies": ["argon2"]
+    },
+    {
+      "path": "password-hashing.py",
+      "kind": "code",
+      "stack": "fastapi",
+      "language": "python",
+      "description": "Argon2id (argon2-cffi) hashing with OWASP params, optional HMAC pepper, constant-time verify + dummy-verify anti-enumeration, rehash-on-login, and HIBP k-anonymity breach check. Includes a FastAPI router example.",
+      "dependencies": ["argon2-cffi", "httpx", "fastapi", "pydantic"]
+    }
+  ]
+}

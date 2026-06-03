@@ -1,0 +1,56 @@
+{
+  "name": "Injection Prevention (SQL / NoSQL)",
+  "slug": "injection-prevention",
+  "category": "input-validation-and-data-access",
+  "threat": "Untrusted input interpreted as query structure or code instead of data, enabling SQL/NoSQL injection: authentication bypass, mass data exfiltration, data tampering/destruction, and privilege escalation. Maps to OWASP Top 10 A03:2021 - Injection.",
+  "tags": [
+    "injection",
+    "sql-injection",
+    "nosql-injection",
+    "parameterized-queries",
+    "prepared-statements",
+    "orm",
+    "input-validation",
+    "input-typing",
+    "allow-list",
+    "least-privilege",
+    "owasp-a03",
+    "defense-in-depth"
+  ],
+  "stacks": [
+    "node-ts",
+    "express",
+    "fastify",
+    "nextjs",
+    "postgres",
+    "pg",
+    "prisma",
+    "mongodb",
+    "python",
+    "fastapi",
+    "psycopg",
+    "sqlalchemy",
+    "pymongo"
+  ],
+  "files": [
+    {
+      "path": "README.md",
+      "type": "doc",
+      "description": "The threat, why it matters, the secure approach, DO/DON'T, common mistakes, verification, and OWASP references."
+    },
+    {
+      "path": "injection-prevention.ts",
+      "type": "code",
+      "language": "typescript",
+      "stack": "node-ts",
+      "description": "Parameterized SQL (node-postgres), safe Prisma use, allow-listed identifiers, Zod input typing, hardened MongoDB. Usable in Express/Fastify/Next.js."
+    },
+    {
+      "path": "injection-prevention.py",
+      "type": "code",
+      "language": "python",
+      "stack": "fastapi",
+      "description": "Parameterized SQL (psycopg v3 and SQLAlchemy text() bind params), allow-listed identifiers, Pydantic input typing, hardened PyMongo."
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "name": "Hardened Server-Side Sessions",
+  "slug": "authn-session",
+  "category": "Authentication & Session Management",
+  "threat": "Session hijacking, session fixation, privilege-change token replay, and indefinite/over-long sessions that enable account takeover without a password (OWASP A07 Identification and Authentication Failures; A01 Broken Access Control).",
+  "tags": [
+    "authentication",
+    "session-management",
+    "session-fixation",
+    "session-hijacking",
+    "cookies",
+    "httponly",
+    "secure-cookie",
+    "samesite",
+    "__host-prefix",
+    "csrf-baseline",
+    "idle-timeout",
+    "absolute-timeout",
+    "session-rotation",
+    "server-side-store",
+    "csprng",
+    "fail-closed",
+    "defense-in-depth",
+    "least-privilege",
+    "owasp-a07",
+    "owasp-asvs-v3"
+  ],
+  "stacks": [
+    "node-ts",
+    "express",
+    "fastify",
+    "nextjs",
+    "python",
+    "fastapi"
+  ],
+  "files": [
+    "README.md",
+    "meta.json",
+    "authn-session.ts",
+    "authn-session.py"
+  ]
+}

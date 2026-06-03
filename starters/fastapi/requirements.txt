@@ -1,0 +1,15 @@
+# Runtime dependencies. Lower bounds pinned; for production, generate a fully
+# hash-pinned lockfile with: pip-compile --generate-hashes requirements.txt
+# (OWASP A06:2021 - Vulnerable and Outdated Components: pin + scan regularly.)
+fastapi>=0.111,<1.0
+uvicorn[standard]>=0.30,<1.0
+pydantic>=2.7,<3.0
+pydantic-settings>=2.3,<3.0
+email-validator>=2.1,<3.0
+sqlalchemy>=2.0,<3.0
+argon2-cffi>=23.1,<24.0
+pyjwt>=2.8,<3.0
+python-multipart>=0.0.9,<1.0
+slowapi>=0.1.9,<1.0
+itsdangerous>=2.2,<3.0
+structlog>=24.1,<25.0

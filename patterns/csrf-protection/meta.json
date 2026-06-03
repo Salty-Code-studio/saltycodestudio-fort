@@ -1,0 +1,49 @@
+{
+  "name": "CSRF Protection (Cookie-Based Auth)",
+  "slug": "csrf-protection",
+  "category": "web-security",
+  "threat": "Cross-Site Request Forgery (CSRF): a malicious site causes an authenticated user's browser to send a state-changing request to your application using the user's automatically-attached session cookie, executing actions without the user's intent.",
+  "tags": [
+    "csrf",
+    "xsrf",
+    "cookies",
+    "samesite",
+    "synchronizer-token",
+    "double-submit-cookie",
+    "origin-verification",
+    "referer-check",
+    "session-security",
+    "defense-in-depth",
+    "owasp",
+    "constant-time-comparison"
+  ],
+  "stacks": [
+    "node-ts",
+    "express",
+    "fastify",
+    "nextjs",
+    "python",
+    "fastapi"
+  ],
+  "files": [
+    "README.md",
+    "meta.json",
+    "csrf-protection.ts",
+    "csrf-protection.py"
+  ],
+  "owaspRefs": [
+    "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html",
+    "https://owasp.org/www-community/attacks/csrf",
+    "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html",
+    "ASVS-4.2.2"
+  ],
+  "philosophy": [
+    "defense-in-depth",
+    "secure-by-default",
+    "least-privilege",
+    "fail-closed",
+    "validate-at-trust-boundaries",
+    "never-trust-client-input",
+    "deny-by-default"
+  ]
+}

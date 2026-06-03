@@ -1,0 +1,19 @@
+# Secrets — NEVER commit real environment files
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# Local database / runtime artifacts
+*.db
+*.sqlite3
+*.log

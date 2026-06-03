@@ -1,0 +1,70 @@
+{
+  "name": "Logging, Audit & Monitoring — Without Leaking Secrets",
+  "slug": "logging-audit-monitoring",
+  "category": "Logging, Monitoring & Detection",
+  "threat": "Logs are a double-edged control: too little and a breach goes undetected for months (OWASP A09:2021 Security Logging & Monitoring Failures); too careless and the log itself becomes the breach — passwords, tokens, session ids, card numbers (PAN), and PII written in plaintext to a store that is broadly readable, shipped to third-party aggregators, and retained for years. This pattern hardens against secrets/PII leaking into logs, log injection / forging via unsanitised newlines and control characters (CRLF), silent tampering with or deletion of the security audit trail, missing or attacker-controlled correlation ids that defeat tracing and enable header injection, log-level mistakes that bury security events or amplify noise, and the failure to actually alert a human when anomalies (e.g. credential-stuffing failure spikes) occur. It provides structured redacted logging, a tamper-evident hash-chained (optionally HMAC-signed) audit trail of security events, validated correlation ids, and sliding-window anomaly alerting — detective and forensic controls that let you respond to what you would otherwise never have recorded.",
+  "tags": [
+    "logging",
+    "audit-trail",
+    "monitoring",
+    "detection",
+    "structured-logging",
+    "json-logs",
+    "redaction",
+    "pii-redaction",
+    "secret-redaction",
+    "log-injection",
+    "log-forging",
+    "crlf-injection",
+    "correlation-id",
+    "trace-id",
+    "tamper-evident",
+    "hash-chain",
+    "hmac",
+    "append-only",
+    "worm",
+    "integrity-verification",
+    "anomaly-detection",
+    "alerting",
+    "siem",
+    "fail-closed",
+    "least-privilege",
+    "deny-by-default",
+    "constant-time-compare",
+    "owasp-a09",
+    "owasp-logging-cheat-sheet"
+  ],
+  "stacks": [
+    "node-ts",
+    "express",
+    "fastify",
+    "nextjs",
+    "python",
+    "fastapi"
+  ],
+  "files": [
+    {
+      "path": "README.md",
+      "type": "doc",
+      "description": "Threat, why it matters, the secure approach (deny-by-default redaction of secrets/PII, log-injection defanging, validated correlation ids, a tamper-evident hash-chained + HMAC audit trail shipped to append-only/WORM storage, anomaly alerting a human watches), DO/DON'T, common mistakes, negative tests, and OWASP references."
+    },
+    {
+      "path": "logging-audit-monitoring.ts",
+      "type": "code",
+      "language": "typescript",
+      "stacks": ["node-ts", "express", "fastify", "nextjs"],
+      "description": "Framework-agnostic TypeScript implementation using only node:crypto: a structured JSON logger that redacts secrets/PII by default (deny-by-default sensitive-key blocklist + value-pattern scrubbing + PII masking, recursive with cycle/depth/size limits) and strips control characters to stop log forging; a correlation-id middleware that validates or mints a per-request id (never trusts a client X-Request-Id blindly); a tamper-evident, optionally HMAC-signed, serialised hash-chained audit trail of curated security events with a constant-time verify(); and a sliding-window anomaly detector that fires an alert callback on failure spikes. Pluggable append-only store interface marked for replacement.",
+      "dependencies": [],
+      "secrets": "AUDIT_HMAC_KEY (optional) loaded from environment or a secrets manager / KMS — never hardcoded; the key is never logged or echoed."
+    },
+    {
+      "path": "logging-audit-monitoring.py",
+      "type": "code",
+      "language": "python",
+      "stacks": ["python", "fastapi"],
+      "description": "Python / FastAPI (ASGI) implementation using only the standard library (hashlib, hmac, secrets, logging, re, json): a JsonRedactingFormatter that redacts secrets/PII by default and strips control characters; a CorrelationIdMiddleware that validates or mints a per-request id and echoes it on X-Request-Id; a tamper-evident, optionally HMAC-signed, lock-serialised hash-chained AuditTrail over a curated security-event vocabulary (deny-by-default actions/outcomes) with a constant-time verify(); and a thread-safe sliding-window AnomalyDetector. Pluggable append-only AuditStore protocol marked for replacement.",
+      "dependencies": ["fastapi"],
+      "secrets": "AUDIT_HMAC_KEY (optional) loaded from environment or a secrets manager / KMS — never hardcoded; the key is never logged or echoed."
+    }
+  ]
+}

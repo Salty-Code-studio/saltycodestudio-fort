@@ -1,0 +1,63 @@
+{
+  "name": "SSRF Prevention",
+  "slug": "ssrf-prevention",
+  "category": "input-validation-and-outbound-requests",
+  "threat": "Server-Side Request Forgery (SSRF): an attacker influences a server-side outbound fetch and steers it at destinations the server can reach but the attacker cannot - cloud metadata (169.254.169.254 / IMDS, enabling IAM credential theft), loopback/private/link-local internal services, internal port scanning, and dangerous schemes (file://, gopher://). Maps to OWASP Top 10 A10:2021 - Server-Side Request Forgery and CWE-918.",
+  "tags": [
+    "ssrf",
+    "server-side-request-forgery",
+    "url-allowlist",
+    "scheme-allowlist",
+    "private-ip-blocking",
+    "link-local",
+    "metadata-endpoint",
+    "imds",
+    "169.254.169.254",
+    "dns-rebinding",
+    "redirect-revalidation",
+    "ip-pinning",
+    "egress-controls",
+    "deny-by-default",
+    "fail-closed",
+    "defense-in-depth",
+    "owasp-a10",
+    "owasp-api7",
+    "cwe-918"
+  ],
+  "stacks": [
+    "node-ts",
+    "express",
+    "fastify",
+    "nextjs",
+    "undici",
+    "python",
+    "fastapi",
+    "httpx"
+  ],
+  "files": [
+    {
+      "path": "README.md",
+      "type": "doc",
+      "description": "The threat, why it matters, the layered secure approach, DO/DON'T, common mistakes, verification, and OWASP references."
+    },
+    {
+      "path": "ssrf-prevention.ts",
+      "type": "code",
+      "language": "typescript",
+      "stack": "node-ts",
+      "description": "TypeScript/Node guarded fetch: URL parse + scheme/host allowlist, DNS resolution with full private/loopback/link-local/metadata IP classification (IPv4 + IPv6, mapped-address unwrap), IP pinning via a custom undici connector to defeat DNS rebinding, manual redirect re-validation, timeouts and response-size cap. Usable in Express/Fastify/Next.js."
+    },
+    {
+      "path": "ssrf-prevention.py",
+      "type": "code",
+      "language": "python",
+      "stack": "fastapi",
+      "description": "Python/FastAPI guarded fetch: URL parse + scheme/host allowlist, DNS resolution and IP classification via the stdlib ipaddress module, IP pinning through a pinned httpx transport to defeat DNS rebinding, manual redirect re-validation, timeouts and response-size cap."
+    },
+    {
+      "path": "meta.json",
+      "type": "meta",
+      "description": "Machine-readable metadata for this pattern."
+    }
+  ]
+}
