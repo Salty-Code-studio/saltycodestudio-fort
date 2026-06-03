@@ -133,8 +133,25 @@ class Settings(BaseSettings):
                 raise ValueError("COOKIE_SECURE must be true in production (HTTPS only)")
             if any(origin == "*" for origin in self.cors_allow_origins):
                 raise ValueError("wildcard CORS origin '*' is forbidden in production")
+
+        # TrustedHostMiddleware Host-header allow-list. Enforce for EVERY non-dev
+        # environment (staging AND production): the localhost default makes
+        # TrustedHostMiddleware 400 every real request, so a staging deploy that
+        # forgets TRUSTED_HOSTS fails closed at boot with a clear error instead
+        # of silently 400ing in production-like traffic.
+        if self.environment != "development":
             if not self.trusted_hosts:
-                raise ValueError("TRUSTED_HOSTS must be set in production")
+                raise ValueError(
+                    f"TRUSTED_HOSTS must be set in {self.environment} "
+                    "(comma-separated real hostnames, e.g. api.example.com)"
+                )
+            if set(self.trusted_hosts) <= {"localhost", "127.0.0.1", "::1"}:
+                raise ValueError(
+                    f"TRUSTED_HOSTS still uses the localhost default in "
+                    f"{self.environment}; set it to the real public hostname(s) "
+                    "(comma-separated, e.g. api.example.com) — otherwise "
+                    "TrustedHostMiddleware rejects every real request with 400"
+                )
 
         return self
 

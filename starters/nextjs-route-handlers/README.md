@@ -172,6 +172,14 @@ and bot/abuse detection.
   origins only, `Vary: Origin`, credentialed without wildcard.
 - **Rate limiting** (`src/lib/http/rate-limit.ts`): strict auth tier + global
   tier; standard `X-RateLimit-*` + `Retry-After`.
+
+> ### ⚠️ Rate limiting in production
+> The default token-bucket limiter in `src/lib/http/rate-limit.ts` is **in-memory
+> and per-process**. Behind multiple load-balanced instances (or serverless
+> replicas), each process keeps its own counters, so an attacker who round-robins
+> across instances multiplies the effective limit by the number of instances.
+> **Multi-instance deployments MUST use a shared store (Redis / Upstash)** so limits
+> hold across replicas. (Call sites don't change.)
 - **Request validation** (`src/lib/http/validate.ts` + `src/lib/schemas.ts`):
   content-type + size checks, strict zod schemas (unknown keys rejected),
   field-level safe error messages, UUID param validation.

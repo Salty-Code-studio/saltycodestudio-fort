@@ -79,6 +79,15 @@ Two standard token models (OWASP):
 
 The token must be compared with a **constant-time** comparison to avoid timing leaks.
 
+> ### Operational note — the CSRF cookie is NON-HttpOnly by design
+> In the double-submit model the client JavaScript **must read** the CSRF token to
+> echo it back in a request header, so that cookie is intentionally **not** `HttpOnly`.
+> This means the pattern **depends on a strict CSP backstop**: any XSS that can run on
+> your origin can read the token and defeat CSRF. In production, the strict CSP
+> (per-request nonce + `strict-dynamic`) from the **secure-headers-csp** pattern should
+> be treated as **mandatory**, not optional. And if an XSS is ever found, **rotate
+> `CSRF_SECRET`** (invalidating all outstanding tokens) as part of remediation.
+
 ### Layer 3 — Origin / Referer verification (cheap, fail-closed)
 
 For state-changing requests, verify the `Origin` header (fall back to `Referer`)

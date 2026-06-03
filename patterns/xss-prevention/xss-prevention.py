@@ -262,6 +262,14 @@ def safe_json_for_html(value: object) -> "Markup":
         JSON.parse(document.getElementById('__STATE__').textContent)
     """
     encoded = json.dumps(value, ensure_ascii=False)
+    # The two .replace() search targets at the end of this chain are the
+    # REAL U+2028 LINE SEPARATOR and U+2029 PARAGRAPH SEPARATOR code points
+    # (they render blank in most editors). They are valid in JSON strings but
+    # terminate statements in older JS engines, so we escape them to their
+    # 6-char text forms (backslash-u-2028 / backslash-u-2029). REGRESSION
+    # GUARD: those search targets must stay the actual separator code points
+    # (U+2028 / U+2029), NOT a literal ASCII space (0x20) -- a space would
+    # miss the XSS-relevant chars AND mangle every ordinary space in output.
     encoded = (
         encoded.replace("<", "\\u003c")
         .replace(">", "\\u003e")

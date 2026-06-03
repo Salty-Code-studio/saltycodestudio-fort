@@ -107,6 +107,14 @@ validated; secrets never cross outward into responses or logs.
 - **Strict CORS** — explicit origin allow-list, credentials only with named
   origins, never `*` + credentials.
 - **Rate limiting** (`slowapi`) — global default + tighter auth-route limits.
+
+> ### ⚠️ Rate limiting in production
+> The default token-bucket limiter in `app/core/rate_limit.py` is **in-memory and
+> per-process**. Behind multiple load-balanced instances, each worker keeps its own
+> counters, so an attacker who round-robins across instances multiplies the effective
+> limit by the number of instances. **Multi-instance deployments MUST use a shared
+> store (Redis)** — configure `slowapi` with a Redis `storage_uri`
+> (e.g. `Limiter(..., storage_uri="redis://...")`).
 - **Request validation** — Pydantic v2 with bounds and `extra="forbid"`.
 - **Centralized error handler** — generic client messages, correlation id,
   detail logged server-side only.
@@ -128,7 +136,10 @@ production:
 
 1. **Terminate TLS** at a trusted proxy/LB and set `COOKIE_SECURE=true`,
    `ENVIRONMENT=production`. Run uvicorn with `--proxy-headers` and a trusted
-   `--forwarded-allow-ips` list so client IPs / rate limits are accurate.
+   `--forwarded-allow-ips` list so client IPs / rate limits are accurate. Set
+   `TRUSTED_HOSTS` to your real hostname(s) — it is **required in every non-dev
+   environment (staging AND production)**; boot fails closed if it is unset or
+   left at the localhost default (otherwise every real request 400s).
 2. **Use a real database** (Postgres) and **Alembic migrations** instead of
    `create_all`. Keep using the ORM (parameterized) — never raw SQL with f-strings.
 3. **Shared rate-limit + token store** (e.g. Redis) so limits and refresh-token

@@ -98,6 +98,14 @@ forwards signals via `dumb-init` so graceful shutdown works.
 | Secure headers + strict CSP | `helmet` in `src/middleware/security.ts` | OWASP A05 / A03 |
 | Strict CORS allowlist (no wildcard + credentials) | `src/middleware/security.ts` | — |
 | Rate limiting (global + tight auth limiter) | `src/middleware/rateLimit.ts` | OWASP API4 / API2 |
+
+> ### ⚠️ Rate limiting in production
+> The default token-bucket limiter in `src/middleware/rateLimit.ts` is **in-memory
+> and per-process**. Behind multiple load-balanced instances, each process keeps its
+> own counters, so an attacker who round-robins across instances multiplies the
+> effective limit by the number of instances. **Multi-instance deployments MUST use a
+> shared store (Redis)** — e.g. [`rate-limit-redis`](https://github.com/express-rate-limit/rate-limit-redis)
+> as the `express-rate-limit` store.
 | Request validation at the boundary (`.strict()`) | `src/middleware/validate.ts`, `*.schema.ts` | OWASP A03 / API3 |
 | Centralized error handler, no internal leakage | `src/middleware/errorHandler.ts` | OWASP A04 / A09 |
 | Structured logging with secret redaction | `src/config/logger.ts` (pino) | OWASP A09 |
